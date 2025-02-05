@@ -20,3 +20,20 @@ Les deux sujets sont intéressants (le 1er semble risqué en terme d'adéquation
 Avertissement : si premier sujet, faire un essai de conception de circuit simple pour voir si c'est vraiment de la programmation.
 
 Pour le 2e, définir précisément le périmètre du logiciel.
+
+## 5/2/25, Degorre
+
+Fait :
+
+- Choix : processeur LC3
+- Un peu de code Python (découpage d'instructions)
+- Contrôle d'état (petit exemple avec horloge et lecture d'instructions)
+    -> exemple minimal python avec exécution sur FPGA
+
+À faire :
+
+[ ] merger le vrai projet dans main
+[ ] mieux expliquer les objectifs et la méthodologie (notamment rôle de Python vs. description nMigen, expliquer que tout ça va être compilé pour FPGA)
+[ ] ajouter critères de réussite (tests, benchmarks, ...)
+
+... et continuer selon jalons (qu'il faut découper plus précisément)
