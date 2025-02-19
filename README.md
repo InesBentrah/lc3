@@ -1,28 +1,74 @@
 ▶ À quel problème répond-t-il ?
-    Le dressage de chien guide peut prendre beaucoup de temps et d'argent, ce qui les rends peu accessibles. En plus du fait qu'il faut s'inscrire dans une liste d'attente, un autre problème peut rentrer en compte, et si la personne était allergique aux poils de chiens ?
+1- Comment concevoir et implémenter un processeur LC3 à l'aide d'un outil de génération de circuits comme nMigen, dans le but d'explorer son fonctionnement, ses capacités, et d'analyser les limites inhérentes à l'approche basée sur la génération de circuits ?
+2- Comment relaiser un programme semblable à logisim ( en C++) ?
 
+
+    
 ▶ Quels sont les objectifs (pincipal, intermédiaires, supplémentaires) ?
-    - Mettre en lien la programmation et la mécanique afin d'obtenir un projet embarqué fonctionnel
-    - Créer un robot qui pourra imiter un chien guide (détecter des obstacles et agir selon sa nature, agir "naturellement"...)
-    - Prise en charge des instructions vocales (déplacements, assis ..)
-    - Capacité de suivre un chemin prédefini en évitant les obstacles sur son chemin
-    - Capacité à retrouver son chemin si le chien sort de sa trajectoire prédefini
+
+1- Principe Objectif : Créer un processeur LC3 complet et fonctionnel en utilisant nMigen.
+Principe Intermédiaire : Diviser la conception en modules (chemin de données, unité de contrôle, mémoire) et les tester séparément.
+Principe Supplémentaire : Améliorer le design (optimisation, pipeline) et l’étendre (interruptions, périphériques), puis valider sur FPGA.
+
+
+2- Principal	Créer un simulateur graphique de circuits logiques semblable à Logisim.
+Intermédiaires	Interface graphique, composants logiques, moteur de simulation, gestion des projets.
+Supplémentaires	Optimisation, extensions avancées, portabilité, fonctionnalités collaboratives.
+
+
+
 
 ▶ Testabilité : comment tester si le projet est réussi ? proposer des protocoles de test (de préférence automatiques, CI, . . . )
-    Test en temps réel, sur le terrain même
+1/2- On teste sur les instructions à l'aide de langage assembleur
+
 
 ▶ Originalité du projet (sujet, méthode, etc.).
-    - Développement d'un robot qui pourra être utilisé pour des personnes en situation de handicap
-    - 
+Le projet fusionne l'apprentissage théorique de l'architecture LC3 avec sa mise en œuvre pratique sous forme de conception matérielle en utilisant un outil de generation de circuit comme nmigen
+    
 
-▶ Pourquoi ce n’est pas qu’un collage d’API ?
-    Ce n'est pas un collage d'API car on fait en sorte de lier plusieurs services de compensantes externes afin de résoudre une problèmatique assez importante. On cherche à developper une solution complète où le chien guide doit prendre des décisions en temps réels pour se déplacer et éviter des obstacles.
+▶ Pourquoi ce n’est pas qu’un collage d’API ? 
+Ce n'est pas un "collage d'API" car le projet nécessite de décrire chaque détail du matériel (comme l'ALU, les registres, ou l'unité de contrôle) en partant de zéro. De plus, il offre la possibilité d'ajouter ou de modifier des fonctionnalités, comme un pipeline ou des mécanismes d'interruption, en fonction des besoins.
 
 ▶ Calendrier/Jalons : les grandes étapes du projet et des dates (approximatives) pour chacune
-    - Oe jalon (Septembre - Octobre): Écriture du sujet
-    - 1er jalon (Octobre - Novembre): Réunir tout le matériel nécessaire au projet + se documenter sur la marche à suivre (mise en place d'un schèma ...)
-    - 2ème jalon (Novembre - Décembre): Procéder au montage du robot
-    - 3ème jalon (Décembre - Janvier): Codage du déplacement et des actions comme les aboiements
-    - 4ème jalon (Janvier - Février): Détection et réactions selon les obstacles
-    - 5ème jalon (Février - Mars): Prise en charge des commandes vocales
-    - 6ème jalon (Mars - Avril): Mise en place du suivit d'un itinéraire + adaptation de la trajectoire
+
+Jalons 1  depuis la date de validation à fevrier : 
+1-unité de controle :
+    fonctionnalité :
+                 - Decodage des instructions
+                 - generation des signaux de controle pour les autres modules
+                 - Gestion des etats ( fetch decode execute etc)
+                 - support des interruption 
+2- Chemin de donnes : (tout ce qui concerne la registre )
+    resgistre +PC + IR + NZP
+
+
+    
+
+Jalons 2 : fevrier à mars : 
+3- Memoire :
+    adresse 16 bits 
+    support de lecture/ecriture synchrone
+
+4-unité de chargement :
+    fonctionnalité :
+        recuperer l'instruction et le stocker dans IR
+
+
+
+jalons 3 : mars à avril 
+
+5- Unité de decodage 
+    fonctionnalité : distinguer le type d'instruction 
+7- Interface Entree et sortie ( ecran & clavier)
+    support d'insctruction IN & OUT
+
+
+jalons 4 : avril à mai 
+
+6- Unité de branchement et trap ( Branch and Trap Unit)
+   fonctionnalité :
+    Verifications des drapeaux NZP
+    MAJ du PC en fonction des instructions (BR ,JMP ,TRAP)
+    Gestion des adresses pour des traps 
+
+    
