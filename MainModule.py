@@ -1,67 +1,65 @@
 from nmigen import *
 from nmigen.sim import *
-from decodeIR import DecodeIR 
-import re
+
 
 class MainModule(Elaboratable):
     def __init__(self):
-        self.pc=Signal(unsigned(16))
-        self.fetch=Signal()
-        self.execute=Signal()
-        self.regClock=Signal()
-        self.decodeIR=DecodeIR()
-        self.RegIR=Signal(unsigned(16))
-        self.STOP=Signal()
+        # Signal pour récupérer l'instruction à partir de la RAM
+        self.fetch = Signal()
+        # Signal pour exécuter l'instruction
+        self.execute = Signal()
+        # Horloge pour la gestion des instructions
+        self.regClock = Signal()
+        # Registre d'instruction (valeur 16 bits)
+        self.RegIR = Signal(unsigned(16))
+        # Compteur de programme (PC)
+        self.PC = Signal(unsigned(16), reset=0)
+        # Signal pour arrêter le programme
+        self.STOP = Signal(reset=0)
 
+    def elaborate(self, platform):
+        m = Module()
 
-    def elaborate(self,platform):
+        # Création d'une horloge sur front descendant
+        sync = ClockDomain("sync", clk_edge="neg")
+        m.domains += sync
 
-        m=Module()
-        #Création d'une horloge sur front descendant
-        sync=ClockDomain("sync",clk_edge="neg")
-        m.domains+=sync
-        # l'horloge sera divise en deux horloge  
-        # une pour recuperer l'instruction depuis le memoire et l'autre permet execution de la commande
-        m.d.sync+=self.regClock.eq(~self.regClock)
-        m.d.comb+=self.fetch.eq(~self.regClock & ClockSignal("sync"))
-        m.d.comb+=self.execute.eq(self.regClock & ClockSignal("sync"))
-       
+        # Diviser l'horloge en deux phases (fetch et execute)
+        m.d.sync += self.regClock.eq(~self.regClock)
 
+        # Première horloge : envoie le signal pour récupérer la prochaine instruction
+        m.d.comb += self.fetch.eq(~self.regClock & ClockSignal("sync"))
+        # Deuxième horloge : envoie le signal pour exécuter l'instruction
+        m.d.comb += self.execute.eq(self.regClock & ClockSignal("sync"))
+
+        # Mise à jour du PC à chaque cycle de fetch
+        with m.If(self.fetch):
+            m.d.sync+= self.RegIR.eq(1)
+            m.d.sync += self.PC.eq(self.PC + 1)
+            
 
         return m
 
 
 if __name__ == "__main__":
+    dut = MainModule()
+    sim = Simulator(dut)
 
-    tabInstr=[]
-       
-    with open("test.mem","r") as f:
-        for ligne in f:
-            tabInstr.extend(ligne.split())
-
-    print(tabInstr)
-
-
-    dut =MainModule()
-    sim= Simulator(dut)
-
+    # Ajouter un signal d'horloge pour la simulation
     sim.add_clock(1e-6)
 
+    # Définir le processus de simulation
     def proc():
-        while  not (yield dut.STOP) and (yield dut.pc) <len(tabInstr):
-            if (yield dut.fetch):
-                yield dut.RegIR.eq(int(tabInstr[ (yield dut.pc)],16))
-                yield dut.pc.eq( (yield dut.pc) +1)
-            elif ( yield dut.execute):
-                print("execution ...")
-                
-                
+        for _ in range(10):  # On exécute 10 cycles pour voir l'évolution du PC
+            print(f"PC: {(yield dut.PC)}, Fetch: {(yield dut.fetch)}, Execute: {(yield dut.execute)}")
             yield Tick()
-        
-    sim.add_sync_process(proc)
-    with sim.write_vcd("test.vcd","test.gtkw"):
-        sim.run()
 
+    # Ajouter le processus à la simulation
+    sim.add_sync_process(proc)
+
+    # Sauvegarder la simulation dans un fichier VCD
+    with sim.write_vcd("test.vcd"):
+        sim.run()
 
 
 
