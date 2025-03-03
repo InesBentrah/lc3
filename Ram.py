@@ -1,0 +1,116 @@
+from nmigen import *
+from nmigen.sim import *
+
+depth_memory=16
+width_memory=16
+
+
+
+
+class Ram(Elaboratable):
+    def __init__(self,data):
+        #Le memoire de LC-3 est 2**16 mots de taille 16 
+        self.data=Memory(width=width_memory,depth=depth_memory,init=data)
+        self.r_adr=Signal(4)
+        self.dat_r=Signal(16)
+
+        self.data_w=Signal(16)
+        self.w_adr=Signal(4)
+        self.we=Signal()
+
+        self.rdport=self.data.read_port()
+        self.wrport=self.data.write_port()
+
+    def elaborate(self,platform):
+        m=Module()
+
+        m.submodules.rdport =self.rdport
+        m.submodules.wrport=self.wrport
+
+        
+        m.d.sync+=self.rdport.addr.eq(self.r_adr)
+        m.d.sync+=self.dat_r.eq(self.rdport.data)
+        m.d.sync+=self.wrport.addr.eq(self.w_adr)
+        m.d.sync+=self.wrport.data.eq(self.data_w)
+
+        m.d.sync+=self.wrport.en.eq(self.we)
+    
+
+        
+        return m
+    
+def rom_read_ut( rom, address ):
+  # Set address, and wait a tick.
+  
+  yield rom.r_adr.eq( address )
+  yield Tick()
+  
+  # Done. Check the result after combinatorial logic settles.
+  yield Settle()
+  actual = yield rom.dat_r
+  addr=yield rom.r_adr
+
+  print(f"Lecture @ {address} precedent: {hex(actual)} adr: { addr}")
+
+
+def ram_write_ut( rom, address,data):
+  # Set address, and wait a tick.
+  
+  yield rom.w_adr.eq(address)
+  yield rom.data_w.eq(data)
+  yield rom.we.eq(1)
+
+  yield Tick()
+  yield Settle()
+
+  yield rom.we.eq(0)
+
+  yield Tick()
+  yield Settle()
+
+
+  actual = yield rom.wrport.data
+
+  
+  
+    
+
+if __name__=="__main__":
+
+    dut= Ram([0x1111,0x2222])
+    sim=Simulator(dut)
+    sim.add_clock(1e-6)
+    def proc():
+        yield from rom_read_ut(dut,1)
+        yield Tick()
+        yield Settle()
+        data= yield dut.rdport.data
+
+        print(f"data_lue_au adresse 1 : {hex(data)}")
+
+        yield from ram_write_ut(dut,3,0x3333)
+        yield Tick()
+        yield Settle()
+
+        yield from rom_read_ut(dut,3)
+        yield Tick()
+        yield Settle()
+        data= yield dut.rdport.data
+
+        print(f"data_lue_au adresse 13: {hex(data)}")
+        
+
+     # Ajouter le processus à la simulation
+    sim.add_sync_process(proc)
+
+    # Sauvegarder la simulation dans un fichier VCD
+    with sim.write_vcd("test.vcd"):
+        sim.run()
+
+
+
+
+
+        
+        
+
