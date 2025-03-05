@@ -1,2 +1,4 @@
 test/
 test.*
+report/
+__pycache__/

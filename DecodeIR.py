@@ -1,0 +1,110 @@
+from nmigen import *
+from nmigen.back.pysim import Simulator, Tick
+
+class DecodeIR(Elaboratable):
+    
+    ## fonction init -> mise en place du constructeur qui contiendra 
+    def __init__(self):
+        # Les 16 bits de l'instruction
+        self.instr = Signal(unsigned(16))
+        # Les 5 bits de l'opcode
+        self.opcode = Signal(unsigned(4))
+        # Les 5 bits du registre source
+        self.Sreg = Signal(unsigned(3))
+        # Les 5 bits du registre destination
+        self.Dreg = Signal(unsigned(3))
+        # Les 5 bits de l'immediat
+        self.immediat = Signal(unsigned(6))
+        
+        self.load=Signal()
+        self.store=Signal()
+        self.alu=Signal()
+        self.jump=Signal()
+
+    ## elaborate -> Renvoie du découpage de l'instruction afin de mettre en place les éléments dans l'objet Decode
+    def elaborate(self, platform) :
+        # On crée un module qui contiendra le découpage du binaire de l'instruction
+        instruction = Module()
+
+        #instruction.domains.sync = ClockDomain("sync", clk_edge = "neg")
+
+        # Mise en place du découpage de l'instruction
+        instruction.d.comb += [
+            self.opcode.eq(self.instr[12:16]), # Opcode se trouve aux position 12 à 15
+            self.Sreg.eq(self.instr[9:12]), # Registre siurce se trouve aux position 9 à 11
+            self.Dreg.eq(self.instr[6:9]), # Registre destination se trouve aux positions 6 à 8
+            self.immediat.eq(self.instr[0:6]), # Immediat se trouve aux positions 0 à 5
+            
+            
+            #ajouter les envoie signaux aux autres modules by Sisi
+            self.load.eq(self.instr[15] & self.instr[14]),
+            self.store.eq(self.instr[15] & (~self.instr[14]) ),
+            self.alu.eq( (~self.instr[15]) & self.instr[14]),
+            self.jump.eq(~(self.instr[15] | self.instr[14]))
+        ]
+        
+        
+
+        return instruction
+    
+"""
+    ## typeInstruction -> Selon l'opcode renvoie le type d'instruction correspondante
+    def typeInstruction(self) :
+        bit0 = yield (self.opcode & 1)
+        bit1 = yield ((self.opcode >> 1) & 1)
+
+        if  ( (bit1, bit0) ==(1,1)) :
+            print("DECHARGEMENT")
+        elif ((bit1, bit0) ==(1,0)):
+            print("CHARGEMENT")
+        elif ((bit1,bit0)==(0,1)):
+            print("ARITH")
+            
+        elif ((bit1,bit0)==(0,0)):
+            print("SAUT")
+            
+        else : 
+            return "ERROR"
+            
+            
+            
+        
+            
+            
+      
+
+def testValide(dut, instruction, opcode, sreg, dreg, immediat, typeinstruction) : 
+    yield dut.instr.eq(instruction)
+    yield
+
+    print(f"Instruction: {instruction:016b}")
+    print(f"Opcode: {yield dut.opcode:04b}")
+    print(f"Sreg: {yield dut.Sreg:03b}")
+    print(f"Dreg: {yield dut.Dreg:03b}")
+    print(f"Immediat: {yield dut.immediat:06b}")
+
+    yield from dut.typeInstruction()
+
+    assert (yield dut.opcode) == opcode, f"Test failed for instruction {instruction:016b}, expected opcode {opcode}, got {yield dut.opcode}"
+    assert (yield dut.Sreg) == sreg, f"Test failed for instruction {instruction:016b}, expected Sreg {sreg}, got {yield dut.Sreg}"
+    assert (yield dut.Dreg) == dreg, f"Test failed for instruction {instruction:016b}, expected Dreg {dreg}, got {yield dut.Dreg}"
+    assert (yield dut.immediat) == immediat, f"Test failed for instruction {instruction:016b}, expected immediat {immediat}, got {yield dut.immediat}"
+
+if __name__ == "__main__" : 
+    dut = DecodeIR()
+
+    sim = Simulator(dut)
+    def proc():
+    # Test de différentes instructions avec les résultats attendus
+        yield from testValide(dut, 0b1100100000001010, 0b1100, 0b100, 0b000, 0b001010, "SAUT")
+        yield from testValide(dut, 0b1010101000000101, 0b1010, 0b101, 0b000, 0b000101, "CHARGEMENT")
+        yield from testValide(dut, 0b1111000000000011, 0b1111, 0b000, 0b000, 0b000011, "DECHARGEMENT")
+        yield from testValide(dut, 0b0000000000000000, 0b0000, 0b000, 0b000, 0b000000, "SAUT")
+
+    sim.add_clock(1e-6)
+    sim.add_sync_process(proc)
+
+    with sim.write_vcd('tests/DecodeIR.vcd', 'tests/DecodeIR.gtkw') :
+        sim.run()
+        
+"""
