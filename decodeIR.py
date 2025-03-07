@@ -1,5 +1,5 @@
 from nmigen import *
-from nmigen.back.pysim import Simulator, Tick
+from nmigen.back.pysim import *
 
 class DecodeIR(Elaboratable):
     

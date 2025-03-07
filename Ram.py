@@ -1,5 +1,5 @@
 from nmigen import *
-from nmigen.sim import *
+from nmigen.back.pysim import *
 
 depth_memory=16
 width_memory=16
@@ -104,7 +104,7 @@ if __name__=="__main__":
     sim.add_sync_process(proc)
 
     # Sauvegarder la simulation dans un fichier VCD
-    with sim.write_vcd("test.vcd"):
+    with sim.write_vcd("tests/testRAM.vcd"):
         sim.run()
 
 

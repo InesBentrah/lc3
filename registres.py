@@ -17,7 +17,7 @@ class Registres(Elaboratable) :
     def elaborate(self, platform) -> Module : 
         m = Module()
         # On initialise les registres
-        m.d.comb += [ self.pc.eq(0), self.ir.eq(0), self.psr.eq(0), self.usp.eq(0), self.ssp.eq(0) ]
+        m.d.sync += [ self.pc.eq(0), self.ir.eq(0), self.psr.eq(0), self.usp.eq(0), self.ssp.eq(0) ]
         m.d.comb += [ self.regR[i].eq(0) for i in range(6) ]
 
         with m.If(self.fetch_instruction) : 

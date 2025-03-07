@@ -1,0 +1,7 @@
+[dumpfile] "/home/inescassis/CoursM1/ProjetLong/projet-de-programmation/tests/UniteChargement.vcd"
+[dumpfile_size] 3718
+[treeopen] top.
+@22
+top.pc[15:0]
+top.ir[15:0]
+top.fetch_instruction
