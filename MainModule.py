@@ -2,50 +2,52 @@ from nmigen import *
 from nmigen.back.pysim import *
 
 from DecodeIR import DecodeIR
+from BiClock import BiClock
+from RamCtrl import RamCtrl
 
 
 class MainModule(Elaboratable):
     def __init__(self):
         
         self.regIR=Signal(unsigned(16))
-        # Signal pour récupérer l'instruction à partir de la RAM
-        self.fetch = Signal()
-        # Signal pour exécuter l'instruction
-        self.execute = Signal()
-        # Horloge pour la gestion des instructions
-        self.regClock = Signal()
+        
         # Compteur de programme (PC)
         self.PC = Signal(unsigned(16), reset=0)
         # Signal pour arrêter le programme
         self.STOP = Signal(reset=0)
         
         self.decodeIR=DecodeIR()
-        
+        self.biclock=BiClock()
+        self.ramctrl=RamCtrl()
         
 
     def elaborate(self, platform):
         m = Module()
         m.submodules.decode=decode=self.decodeIR
-
-        # Création d'une horloge sur front descendant
-        sync = ClockDomain("sync", clk_edge="neg")
-        m.domains += sync
-
-        # Diviser l'horloge en deux phases (fetch et execute)
-        m.d.sync += self.regClock.eq(~self.regClock)
-
-        # Première horloge : envoie le signal pour récupérer la prochaine instruction
-        m.d.comb += self.fetch.eq(~self.regClock & ClockSignal("sync"))
-        # Deuxième horloge : envoie le signal pour exécuter l'instruction
-        m.d.comb += self.execute.eq(self.regClock & ClockSignal("sync"))
+        
+        m.submodules.biclock=biclock=self.biclock
+        
+        m.submodules.ramctrl=ramctrl=self.ramctrl
+        
+        m.d.comb+=ramctrl.fetch.eq(biclock.fetch)
+        m.d.comb+=ramctrl.exec.eq(biclock.execute)
+        
+        m.d.comb+=ramctrl.load.eq(decode.load)
+        m.d.comb+=ramctrl.store.eq(decode.store)
         
         
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
 
-        # Mise à jour du PC à chaque cycle de fetch
-        with m.If(self.fetch):
-            m.d.sync += self.PC.eq(self.PC + 1)
-            m.d.comb+=decode.instr.eq(self.regIR)
-            
 
         return m
 
@@ -64,8 +66,8 @@ if __name__ == "__main__":
     # Définir le processus de simulation
     def proc():
         for inst in instructions:  # On exécute 10 cycles pour voir l'évolution du PC
-            print(f"Cycle : regIR = {yield dut.regIR}") 
-            print(f"PC: {(yield dut.PC)}, Fetch: {(yield dut.fetch)}, Execute: {(yield dut.execute)}")
+            #print(f"Cycle : regIR = {yield dut.regIR}") 
+            print(f"PC: {(yield dut.PC)}, Fetch: {(yield dut.biclock.fetch)}, Execute: {(yield dut.biclock.execute)}")
             yield dut.regIR.eq(inst)
             yield Tick()
 

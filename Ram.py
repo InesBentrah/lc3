@@ -1,6 +1,8 @@
 from nmigen import *
 from nmigen.back.pysim import *
 
+
+
 depth_memory=16
 width_memory=16
 
@@ -20,7 +22,9 @@ class Ram(Elaboratable):
 
         self.rdport=self.data.read_port()
         self.wrport=self.data.write_port()
-
+        
+        
+        
     def elaborate(self,platform):
         m=Module()
 

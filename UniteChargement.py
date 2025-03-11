@@ -12,6 +12,10 @@ class UniteChargement(Elaboratable) :
         self.memoire = memoire
         
         
+        self.fetch=Signal()
+        self.PC=Signal()
+        
+        
         """_summary_
         
         # Déclaration d'un "ppointeur" de lecture
