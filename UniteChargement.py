@@ -2,6 +2,7 @@ from nmigen import *
 from nmigen.back.pysim import *
 
 from registres import Registres
+from Ram import Ram
 
 class UniteChargement(Elaboratable) : 
     def __init__(self, registres, memoire) :
@@ -9,10 +10,18 @@ class UniteChargement(Elaboratable) :
         self.registres = registres
         # Déclaration de la mémoire
         self.memoire = memoire
+        
+        
+        """_summary_
+        
         # Déclaration d'un "ppointeur" de lecture
         self.lecture = self.memoire.rdport
         # Déclaration d'un "pointeur" d'écriture
         self.write = self.memoire.wrport
+        
+        
+        """
+        
 
     def elaborate(self, platform) :
         unit = Module()
@@ -20,8 +29,10 @@ class UniteChargement(Elaboratable) :
         unit.submodules.ram = self.memoire
         # On ajoute les registres à l'unité de chargement
         unit.submodules.registres = self.registres
+        
+        
         # On déclare l'instruction actuelle (qui est sur 16 bits)
-        unit.submodules.lecture = self.lecture
+        #unit.submodules.lecture = self.lecture
 
         with unit.If(self.registres.fetch_instruction) : 
             unit.d.sync += [

@@ -20,6 +20,8 @@ class DecodeIR(Elaboratable):
         self.store=Signal()
         self.alu=Signal()
         self.jump=Signal()
+        
+        self.writeReg=Signal()
 
     ## elaborate -> Renvoie du découpage de l'instruction afin de mettre en place les éléments dans l'objet Decode
     def elaborate(self, platform) :
@@ -36,16 +38,26 @@ class DecodeIR(Elaboratable):
             self.immediat.eq(self.instr[0:6]), # Immediat se trouve aux positions 0 à 5
             
             
-            #ajouter les envoie signaux aux autres modules by Sisi
-            self.load.eq(self.instr[15] & self.instr[14]),
-            self.store.eq(self.instr[15] & (~self.instr[14]) ),
-            self.alu.eq( (~self.instr[15]) & self.instr[14]),
-            self.jump.eq(~(self.instr[15] | self.instr[14]))
+            #ajouter les envoie signaux aux autres modules @author Sisi
+            self.load.eq(self.instr[13] & self.instr[12]),
+            self.store.eq(self.instr[13] & (~self.instr[12]) ),
+            self.alu.eq( (~self.instr[13]) & self.instr[12]),
+            self.jump.eq(~(self.instr[13] | self.instr[12])),
+            
+            
+            #signal indique qu'il y a une ecriture à écrire sur les 8 registres  R0 à R7 @author Sisi
+            # les instructions qui modifient les registres sont les instruction de famille arith, de load et de JSR avec op 0100
+            self.writeReg.eq(self.alu | self.load | (self.jump & ~self.instr[15] & self.instr[14]))
         ]
         
         
 
         return instruction
+    
+    
+    
+    
+    
     
 """
     ## typeInstruction -> Selon l'opcode renvoie le type d'instruction correspondante

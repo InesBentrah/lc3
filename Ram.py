@@ -97,7 +97,7 @@ if __name__=="__main__":
         yield Settle()
         data= yield dut.rdport.data
 
-        print(f"data_lue_au adresse 13: {hex(data)}")
+        print(f"data_lue_au adresse : {hex(data)}")
         
 
      # Ajouter le processus à la simulation

@@ -1,7 +1,7 @@
-[dumpfile] "/home/inescassis/CoursM1/ProjetLong/projet-de-programmation/tests/UniteChargement.vcd"
-[dumpfile_size] 3718
+[dumpfile] "/home/yin/2024-2025/projet-de-programmation/tests/UniteChargement.vcd"
+[dumpfile_size] 3246
 [treeopen] top.
 @22
-top.pc[15:0]
-top.ir[15:0]
-top.fetch_instruction
+bench.top.pc[15:0]
+bench.top.ir[15:0]
+bench.top.fetch_instruction
