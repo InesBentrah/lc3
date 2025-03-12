@@ -13,6 +13,8 @@ class Ram(Elaboratable):
     def __init__(self,data):
         #Le memoire de LC-3 est 2**16 mots de taille 16 
         self.data=Memory(width=width_memory,depth=depth_memory,init=data)
+        
+        
         self.r_adr=Signal(4)
         self.dat_r=Signal(16)
 
@@ -24,6 +26,11 @@ class Ram(Elaboratable):
         self.wrport=self.data.write_port()
         
         
+        self.load=Signal()
+        self.save=Signal()
+        
+        
+        
         
     def elaborate(self,platform):
         m=Module()
@@ -31,15 +38,17 @@ class Ram(Elaboratable):
         m.submodules.rdport =self.rdport
         m.submodules.wrport=self.wrport
 
+        with m.If(self.load):
+          
+          m.d.combo+=self.rdport.addr.eq(self.r_adr)
+          m.d.combo+=self.dat_r.eq(self.rdport.data)
         
-        m.d.sync+=self.rdport.addr.eq(self.r_adr)
-        m.d.sync+=self.dat_r.eq(self.rdport.data)
-        m.d.sync+=self.wrport.addr.eq(self.w_adr)
-        m.d.sync+=self.wrport.data.eq(self.data_w)
+        
+        m.d.combo+=self.wrport.addr.eq(self.w_adr)
+        m.d.combo+=self.wrport.data.eq(self.data_w)
 
-        m.d.sync+=self.wrport.en.eq(self.we)
+        m.d.combo+=self.wrport.en.eq(self.save)
     
-
         
         return m
     
@@ -102,6 +111,10 @@ if __name__=="__main__":
         data= yield dut.rdport.data
 
         print(f"data_lue_au adresse : {hex(data)}")
+        yield Tick()
+        data= yield dut.rdport.data
+        print(f"data_lue_au adresse : {hex(data)}")
+
         
 
      # Ajouter le processus à la simulation

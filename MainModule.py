@@ -5,9 +5,11 @@ from DecodeIR import DecodeIR
 from BiClock import BiClock
 from RamCtrl import RamCtrl
 
+from Ram import Ram
+
 
 class MainModule(Elaboratable):
-    def __init__(self):
+    def __init__(self,data):
         
         self.regIR=Signal(unsigned(16))
         
@@ -19,6 +21,7 @@ class MainModule(Elaboratable):
         self.decodeIR=DecodeIR()
         self.biclock=BiClock()
         self.ramctrl=RamCtrl()
+        self.ram=Ram(data)
         
 
     def elaborate(self, platform):
@@ -29,6 +32,8 @@ class MainModule(Elaboratable):
         
         m.submodules.ramctrl=ramctrl=self.ramctrl
         
+        m.submodules.ram=ram=self.ram
+        
         m.d.comb+=ramctrl.fetch.eq(biclock.fetch)
         m.d.comb+=ramctrl.exec.eq(biclock.execute)
         
@@ -36,15 +41,20 @@ class MainModule(Elaboratable):
         m.d.comb+=ramctrl.store.eq(decode.store)
         
         
+        m.d.comb+=ram.load.eq(ramctrl.memload)
+        m.d.comb+=ram.save.eq(ramctrl.memstore)
+       
+        #m.d.comb+=ram.data.combo_clk.eq(bitclock.fetch)
+        
+        with m.If(biclock.fetch):
+            m.d.combo+=self.regIR.eq(ram.dat_r)
+            
+        m.d.comb+=decode.instr.eq(self.regIR)
         
         
         
         
-        
-        
-        
-        
-        
+    
         
         
 
@@ -53,14 +63,15 @@ class MainModule(Elaboratable):
 
 
 if __name__ == "__main__":
-    dut = MainModule()
+    instructions = [0b1100100000001010, 0b1010101010101010, 0b1111000011110000]
+    dut = MainModule(instructions)
     sim = Simulator(dut)
 
     # Ajouter un signal d'horloge pour la simulation
     sim.add_clock(1e-6)
     
     
-    instructions = [0b1100100000001010, 0b1010101010101010, 0b1111000011110000]
+    
 
 
     # Définir le processus de simulation
