@@ -3,7 +3,7 @@ from nmigen.back.pysim import *
 
 
 
-depth_memory=16
+depth_memory=256
 width_memory=16
 
 
@@ -15,11 +15,11 @@ class Ram(Elaboratable):
         self.data=Memory(width=width_memory,depth=depth_memory,init=data)
         
         
-        self.r_adr=Signal(4)
+        self.r_adr=Signal(16)
         self.dat_r=Signal(16)
 
         self.data_w=Signal(16)
-        self.w_adr=Signal(4)
+        self.w_adr=Signal(16)
         self.we=Signal()
 
         self.rdport=self.data.read_port()
@@ -39,6 +39,7 @@ class Ram(Elaboratable):
         m.submodules.wrport=self.wrport
 
         with m.If(self.load):
+          m.d.sync+=self.r_adr.eq(self.r_adr+1)
           
           m.d.combo+=self.rdport.addr.eq(self.r_adr)
           m.d.combo+=self.dat_r.eq(self.rdport.data)

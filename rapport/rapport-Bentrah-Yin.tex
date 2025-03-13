@@ -1,0 +1,302 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french,english]{babel}
+\usepackage{hyperref}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{listings}
+\usepackage{amsmath}
+\usepackage{listings}
+\usepackage{minted} % colored
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\begin{document}
+	
+% Suppression du numéro de page pour la page de garde
+\thispagestyle{empty}
+	
+	\begin{center}
+		
+		\Huge{\textbf{Sujet de projet long}}\\
+        
+		\Large{Réalisation d'un micro-processeur LC-3 à l'aide d'un outil génératif}
+	\end{center}
+	
+
+	\begin{center}
+		\Large{Réalisé par :} \\[0.5cm]
+		\large{\textbf{Sisi Yin}} \\
+		\large{\textbf{Bentrah Inès}}
+	\end{center}
+	
+
+	\begin{center}
+		\Large{Année Universitaire 2024--2025}
+	\end{center}
+	
+	
+	\newpage
+	Le projet consiste à développer un processeur LC-3 en utilisant nMigen, un langage de description de circuits logiques. nMigen\footnote{\href{https://github.com/m-labs/nmigen}{Lien vers la page GitHub du dépot nMigen}} permet de concevoir des circuits numériques de manière modulaire et maintenable, offrant ainsi une alternative plus expressive et flexible par rapport aux langages traditionnels comme VHDL ou Verilog. L'outil facilite la création de circuits complexes tout en permettant une gestion optimale des dépendances et de la réutilisation du code.
+	
+	Le LC-3 est un processeur à 16 bits utilisé pour enseigner les concepts fondamentaux de l'architecture des ordinateurs. En utilisant nMigen, ce projet permet de décrire et développer les composants du processeur LC-3, comme l'ALU, les registres, et le contrôleur de flux. Cette approche permet également de simuler et tester chaque module avant de l'implémenter, ce qui facilite la vérification et la correction des erreurs. Ce projet permet donc d’acquérir des compétences pratiques en conception de circuits numériques tout en apprenant à utiliser des outils modernes.
+	\newpage
+	
+	\tableofcontents
+	
+	\newpage
+	
+	\section{Introduction au micro-processeur LC-3}
+	\subsection{Registres}
+	
+	LC-3 est un micro-processseur sans réalisation concrète qui a été développer à but éducatif par Yale N. Patt et J. Patel . Structuré sur un adressage de 16 bits, il dispose de 8 registres nommé de R0 à R7 ainsi que d'autres registres spéciaux tels que :
+	\begin{enumerate}[label=-]
+		\item PC (registre de programme)
+		\item IR (registre d'instruction)
+		\item PSR (registre d'état du processeur)
+		\item USP (User Stack Pointer)
+		\item SSP (Supervisor Stack Pointer)
+	\end{enumerate}
+	
+	Comme tout processeur, il procèdera aux traitements d'instructions que l'on pourra diviser en 4 catégories.
+	Dans les explications qui suivront, des abréviations seront utilisés :
+	DR correspondra au registre de destination, SR correspondra au registre source et Imm5 sera une constante codée sur 5 bits (donc comprise dans l'intervalle [-16; 15]).
+	
+	\subsection{Instructions}
+	Voici les instructions possibles : 
+	
+	\begin{enumerate}[label=\Alph*)]
+		\item Les instructions arithmétiques / logiques
+		Elles seront gérer par le module ALU et sont au nombre de trois : 
+			\begin{enumerate}
+				\item NOT DR, SR (opcode = 1001) 
+				\item ADD DR, SR1, SR2 / ADD DR, SR1, Imm5 (opcode = 0001) 
+				\item AND DR, SR1, SR2 / AND DR, SR1, Imm5 (opcode = 0101) 
+			\end{enumerate}
+		
+		\item Les instructions de chargement 
+			\begin{enumerate}
+				\item LEA DR, offset (opcode = 1110) 
+				\item LD DR, offset (opcode = 0010) 
+				\item LDR DR, SR, offset (opcode = 0110) 
+				\item LDI DR, offset (opcode = 1010)
+			\end{enumerate}
+		
+		\item Les instructions de rangement
+			\begin{enumerate}
+				\item ST DR, offset (opcode = 0011) 
+				\item STR DR, SR, offset (opcode = 0111)
+				\item STI DR, offset (opcode = 1011)
+			\end{enumerate}
+		
+		\item Les instructions de branchement
+			\begin{enumerate}
+				\item BR offset (opcode = 0000) 
+				\item JMP DR (opcode = 1100) 
+				\item JSR offset (opcode = 0100)
+			\end{enumerate}
+	\end{enumerate}
+	Il existe également une instruction de retour d'interruption (RTI) et une instruction d'appel système (TRAP).
+	
+	\subsection{Unité de contrôle}
+	Ce module recevra l’instruction en entrée et générera les signaux de contrôle nécessaires pour activer les bons chemins dans les autres modules (ALU, mémoire, etc.). Le code d'opération (opcode) extrait de l’instruction déterminera la logique à suivre.
+	
+	\subsection{Test et visualisation}
+	Le testbench pour le processeur LC-3 utilisera GTKWave pour visualiser les formes d'onde des signaux internes pendant la simulation. Après avoir exécuté la simulation avec nMigen, un fichier VCD sera généré, permettant de suivre l'évolution des registres, des accès mémoire et des sorties de l'ALU dans GTKWave. Cela facilitera le débogage en montrant les changements de signal à chaque cycle d'horloge, et permettra d'identifier rapidement des erreurs ou des anomalies dans l'exécution des instructions.
+	
+	\section{Implementation}
+	Dans cette section, nous allons détailler les différentes phases que nous avons réalisées pour la réalisation du projet en ce moment, où nous en sommes actuellement, les moyens utilisés pour la réalisation du projet et les difficultés rencontrées jusqu'à présent.
+	\subsection{La réalisation du projet}  
+	
+	Il y a deux aspects distincts à étudier dans notre projet : l'apprentissage de nMigen et la structure du processeur LC3. La partie processeur est présentée dans l'introduction. Nous allons vous montrer ainsi les bases de nMigen qui peuvent servir à comprendre le code de notre projet.
+	
+	\subsubsection{nMigen}
+	\paragraph{}
+
+    nMigen est une bibliothèque Python permettant de modéliser des circuits logiques et de générer du code Verilog 
+    à partir de cette modélisation Verilog est une langage de description de matériel ( {\em hardware description language HDL} en anglais) , 
+    utilisé pour programmer des FPGA (Field-Programmable Gate Arrays).
+    Les FPGA sont des circuits intégrés reconfigurables, composés d'éléments logiques tels que des LUTs (Look-Up Tables), 
+    registres, multiplexeurs, décodeurs, etc.
+
+
+    Pour implémenter un circuit, nMigen utilise une hiérarchie de modules imbriqués.
+    Chaque module est représenté par une classe Python héritant de la classe Elaboratable, spécifique à nMigen.
+
+    Chaque classe dispose de deux méthodes principales :
+    \begin{itemize}
+    \item \_\_init\_\_: permet d'initialiser les ressources (signaux, registres, entrées/sorties).
+    \item elaborate(self, platform): définit la structure du circuit en renvoyant un objet Module() contenant la description logique du matériel.
+
+ 
+	
+	\paragraph{}Un {\bfseries module} représente un circuit ou un bloc fonctionnel d’un circuit. Il s'agit d'une unité de code réutilisable, pouvant être intégrée dans d'autres modules. Chaque module possède deux domaines par défaut, définissant la logique combinatoire et la logique synchrone du circuit. 
+	
+	\begin{itemize}
+		\item La {\bfseries logique combinatoire} désigne un comportement où la sortie d’une fonction change dès que les valeurs d’entrée évoluent. Il n’y a pas de notion de temps, et la sortie est fonction immédiate des entrées.
+		\item La {\bfseries logique synchrone}, en revanche, calcule les valeurs de sortie en fonction des valeurs d’entrée tout en tenant compte du temps. Les valeurs d'entrée sont enregistrées dans des mémoires ou registres à chaque front d'horloge. Ainsi, la sortie ne change qu'au début ou à la fin de chaque cycle d'horloge. Voici un exemeple de la structure basique ~(\ref{structure})
+	\end{itemize}
+	
+
+  \begin{figure} \label{structure}
+      \hrulefill
+        \lstinputlisting[language=python,caption={Structure basique. source :https://github.com/RobertBaruch/nmigen-tutorial/blob/master/3_modules.md},label=structure]{structurebase.py}%!
+        \hrulefill
+    \end{figure}
+      
+	
+	
+	\paragraph{Type}Il existe deux types qu'on utilise dans les modules pour représenter les registres \footnote{mémoire permettant de stocker une donnée} ou les signaux \footnote{resultat d'une fonction combinatoire }   : {\bfseries Signal} et {\bfseries Const}
+	\begin{itemize}
+		\item {\bfseries Const} : Une type pour une valeur constante, signée ou non signée 
+		\begin{itemize}
+			\item Syntaxe :Const(val,unsigned(nbrbit)) or Const(val,signed(nbrbit))
+		\end{itemize}
+		
+		\item  {\bfseries Signal}: une type pour une valeur modifiable, signée ou non signée 
+		\begin{itemize}
+			\item Syntaxe :Signal(unsigned(nbrbit)) or Signal(signed(nbrbit))
+		\end{itemize}
+	\end{itemize}
+	
+	\paragraph{Opérations de base} : 
+	\begin{itemize}
+		\item {\bfseries Affection} : $a = b \rightarrow a.\text{equal}(b)$
+		\item {\bfseries Opérateurs logiques et arithmétiques} : $+, -, *, \gg, \ll, \neq, \dots$
+		\item {\bfseries Expression ternaire} : $ \text{cond} ? a : b \rightarrow \text{Mux}(\text{cond}, a, b) $
+		\item {\bfseries Conditions} :
+		\begin{itemize}
+			
+			\item  \textbf{\texttt{if}} \dots \textbf{\texttt{elif}} \dots \textbf{\texttt{else}}  par 
+      \\
+        with m.If(condition1):  
+        \\
+        with m.Elif(condition) : ... 
+        \\
+        with m.Else():...
+				
+				
+			\item {\bfseries SWITCH CASE} par 
+      \\
+				with m.Switch(expression):  ....
+      \\
+				with m.Case(value2):
+      \\
+				with m.Default():
+						
+		\end{itemize}
+	\end{itemize}
+	
+	\paragraph{Test} Il existe un seul simulateur utilisé par nMigen pour tester les conceptions matérielles générées : \href{https://gtkwave.sourceforge.net/}{ \bfseries Gtkwave}. On peut réaliser également des tests unitaires en utilisant {\bfseries yield [nomattribut]}, ce qui permet d'accéder aux valeurs des modules pendant la simulation. 
+	
+	\subsection{Ce qui a été fait}
+	
+	Nous avons suivi les tutoriels de nMigen et étudié le poly  de \href{https://www.irif.fr/~carton/Enseignement/Architecture/archi.pdf}{Circuits et Architecture} pour la Structure du processeur LC-3.
+
+
+	Nous avons implémentées un circuit capable de gérer les différents états et générer les bons signaux en fonctions des instructions fournis.
+  En effet , le circuit alterne entre les états {\bfseries Fetch} et {\bfseries Execute}. À chaque cycle de Fetch , 
+  le circuit lit dans le ram, l'instruction à exécuter puis l'enregistre dans IR . cette dernière est ensuite transmise au module {\bfseries DecodeIR }  qui se charge de générer les bons signaux en fonctions de l'instruction
+  ,afin d'indiquer aux modules responsables de l'execution (tels que les registres,l'Alu,etc) comment réagir.
+
+  \paragraph{Les classes:}
+  \begin{itemize}
+    \item  {\bfseries MainModule} : Classe parent permettant de lancer les tests sur le circuit, 
+    contrôler les signaux entre les modules et gérer les différents états.
+    \item  {\bfseries Registres} : Responsable de la lecture et de l’écriture des registres généraux (R0 à R7).
+    \item {\bfseries Alu }: Chargée d’effectuer les opérations arithmétiques ADD, NOT et AND.
+    \item {\bfseries DecodeIR }: Décode l’instruction courante (IR) et 
+    génère les bons signaux pour identifier les modules responsables de l’exécution.
+    \item {\bfseries BiClock} : Alterne entre les états Fetch et Execute, 
+    afin d’indiquer aux modules l’état du traitement de l’instruction.
+  
+	\end{itemize}
+	\subsection{Structure du projet}
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{Structure.png} 
+    \caption{Structure du projet }
+    \label{fig:exemple}
+\end{figure}
+
+
+	
+	
+	\subsection{Difficultés rencontrées}
+	
+	
+	\begin{enumerate}
+		\item Manque de tutoriels  
+		\paragraph{}
+		Il y a très peu de tutoriels disponibles sur nMigen. La majorité des ressources se limitent aux bases 
+    de cette bibliothèque de génération de HDL. Nous avons rencontré des difficultés à trouver des documents 
+    plus approfondis sur les bibliothèques spécifiques que nous pourrions utiliser dans notre projet. 
+    Le manque d’informations disponibles rend la recherche plus complexe, et comprendre une information prend souvent beaucoup de temps.
+		
+		
+		\item Gestion des domaines (synchrone vs combinatoire)
+    \paragraph{}
+    Il est très facile de provoquer une récursion excessive en programmation matérielle si l'on ne fait pas attention à l’endroit 
+    où l'on applique une logique. Cependant, les messages d’erreur fournis par nMigen ne sont pas toujours explicites, rendant le débogage plus difficile. 
+		
+
+    \item Utilisation d’un signal de sortie comme signal d’horloge
+    \paragraph{}
+    L’enregistrement d’une valeur dans un registre nécessite un signal d’horloge, 
+    c'est-à-dire un signal carré périodique. Cependant, dans certains cas, nous souhaitions 
+    utiliser l’évolution de la sortie d’un bloc comme un signal de mise à jour des données pour un registre. 
+    Par exemple, pour l’écriture du résultat dans un registre, nous aimerions activer cette opération au moment où 
+    DecodeIR indique qu’une écriture doit avoir lieu.
+    \paragraph{}
+    Pour contourner cette difficulté, nous avons utilisé une condition if et ajouté le calcul dans le domaine combinatoire.
+     Toutefois, cette approche produit parfois des sorties imprévisibles, ce qui complique la stabilité du circuit.
+		
+		
+	\end{enumerate}
+
+
+   
+	
+	
+
+	
+	\section{Jalons}
+
+
+\end{itemize}
+\subsection{Structure du projet}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\textwidth]{Schematask.png} 
+  \caption{Schema d'organisation temporelle}
+  \label{fig:exemple}
+\end{figure}
+
+
+	
+	\subsection{Jalon 1 (Février) : Unité de contrôle et chemin de données}
+	\subsubsection{Unité de contrôle}
+  \paragraph{	Fonctionnalités :}
+
+	Décodage des instructions.
+	Génération des signaux de contrôle pour les autres modules du processeur.
+	Gestion des états du processeur (Fetch, Execute, etc.).
+	Prise en charge des interruptions.
+  \subsubsection{Chemin de données}
+	Registres : Implémentation des registres généraux (R0 à R7), du registre de programme (PC), du registre d'instruction (IR), et du registre NZP (status flags).
+
+	\subsection{Jalon 2 (Février à Mars) : Mémoire et unité de chargement}
+	\subsubsection{Mémoire}
+	Fonctionnalité : Mise en place de la mémoire avec un adressage de 16 bits, supportant les opérations de lecture/écriture synchrone.
+	\subsubsection{Unité de chargement}
+	Fonctionnalité : Récupérer l’instruction et la stocker dans le registre d’instruction (IR) pour son traitement ultérieur.
+	
+	\subsection{Jalon 3 (Mars à Avril) : Unité de décodage et interface E/S}
+	\subsubsection{Unité de décodage}
+	Fonctionnalité : Distinguer le type d’instruction pour activer les bonnes unités du processeur en fonction de l’opcode.
+	\subsubsection{Interface Entrée/Sortie}
+	Fonctionnalité : Support des instructions d’entrée/sortie, telles que IN et OUT, pour interagir avec des périphériques comme un écran ou un clavier.
+	
+	\subsection{Jalon 4 (Avril à Mai) : Finalisation et tests}
+	Complétion du processeur, validation des fonctionnalités implémentées, et exécution de tests pour s’assurer de la conformité du modèle par rapport aux spécifications.
+\end{document}

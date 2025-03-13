@@ -7,6 +7,8 @@ from RamCtrl import RamCtrl
 
 from Ram import Ram
 
+from ALU import Alu
+
 
 class MainModule(Elaboratable):
     def __init__(self,data):
@@ -23,6 +25,8 @@ class MainModule(Elaboratable):
         self.ramctrl=RamCtrl()
         self.ram=Ram(data)
         
+        self.alu=Alu()
+        
 
     def elaborate(self, platform):
         m = Module()
@@ -33,6 +37,7 @@ class MainModule(Elaboratable):
         m.submodules.ramctrl=ramctrl=self.ramctrl
         
         m.submodules.ram=ram=self.ram
+        m.submodules.alu=alu=self.alu
         
         m.d.comb+=ramctrl.fetch.eq(biclock.fetch)
         m.d.comb+=ramctrl.exec.eq(biclock.execute)
@@ -43,6 +48,8 @@ class MainModule(Elaboratable):
         
         m.d.comb+=ram.load.eq(ramctrl.memload)
         m.d.comb+=ram.save.eq(ramctrl.memstore)
+        
+        
        
         #m.d.comb+=ram.data.combo_clk.eq(bitclock.fetch)
         
@@ -50,6 +57,8 @@ class MainModule(Elaboratable):
             m.d.combo+=self.regIR.eq(ram.dat_r)
             
         m.d.comb+=decode.instr.eq(self.regIR)
+        m.d.comb+=alu.IR.eq(self.regIR)
+        
         
         
         
