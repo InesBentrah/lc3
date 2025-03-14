@@ -70,6 +70,9 @@ class MainModule(Elaboratable):
         
         with m.If(biclock.fetch):
             m.d.sync+=self.PC.eq(self.PC+1)
+            
+            
+
         
         m.d.sync+=self.regIR.eq(self.ram.dat_r)
             
@@ -77,6 +80,8 @@ class MainModule(Elaboratable):
         
         m.d.comb+=ram.PC.eq(self.PC)
         
+       
+        #utiliser directement les attribut de decodeIR
         m.d.comb+=registres.sr2.eq(self.regIR[0:3])
         m.d.comb+=registres.sr1.eq(self.regIR[6:9])
         m.d.comb+=registres.dr_sr.eq(self.regIR[9:12])
