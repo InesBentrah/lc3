@@ -52,14 +52,14 @@ class Registres(Elaboratable) :
         m.d.comb+=decoder.n.eq(self.writeReg)
         m.d.comb+=decoder.i.eq(self.dr_sr)
         
-        m.d.comb+=ClockSignal("r0").eq(decoder.o[0])
-        m.d.comb+=ClockSignal("r1").eq(decoder.o[1])
-        m.d.comb+=ClockSignal("r2").eq(decoder.o[2])
-        m.d.comb+=ClockSignal("r3").eq(decoder.o[3])
-        m.d.comb+=ClockSignal("r4").eq(decoder.o[4])
-        m.d.comb+=ClockSignal("r5").eq(decoder.o[5])
-        m.d.comb+=ClockSignal("r6").eq(decoder.o[6])
-        m.d.comb+=ClockSignal("r7").eq(decoder.o[7])
+        m.d.comb+=ClockSignal("r0").eq(self.writeReg&decoder.o[0])
+        m.d.comb+=ClockSignal("r1").eq(self.writeReg&decoder.o[1])
+        m.d.comb+=ClockSignal("r2").eq(self.writeReg&decoder.o[2])
+        m.d.comb+=ClockSignal("r3").eq(self.writeReg&decoder.o[3])
+        m.d.comb+=ClockSignal("r4").eq(self.writeReg&decoder.o[4])
+        m.d.comb+=ClockSignal("r5").eq(self.writeReg&decoder.o[5])
+        m.d.comb+=ClockSignal("r6").eq(self.writeReg&decoder.o[6])
+        m.d.comb+=ClockSignal("r7").eq(self.writeReg&decoder.o[7])
         
         
         m.d.r0+=self.regR[0].eq(self.dataIn)
