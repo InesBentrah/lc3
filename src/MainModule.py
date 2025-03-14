@@ -8,6 +8,9 @@ from RamCtrl import RamCtrl
 from Ram import Ram
 
 from ALU import Alu
+from registres import Registres
+
+from writeVal import WriteVal
 
 
 class MainModule(Elaboratable):
@@ -27,6 +30,13 @@ class MainModule(Elaboratable):
         
         self.alu=Alu()
         
+        self.registres=Registres()
+        
+        
+        self.writeReg=Signal()
+        
+        self.writeVal=WriteVal()
+        
 
     def elaborate(self, platform):
         m = Module()
@@ -39,6 +49,10 @@ class MainModule(Elaboratable):
         m.submodules.ram=ram=self.ram
         m.submodules.alu=alu=self.alu
         
+        m.submodules.registres=registres=self.registres
+        
+        m.submodules.writeval=writeval=self.writeVal
+        
         m.d.comb+=ramctrl.fetch.eq(biclock.fetch)
         m.d.comb+=ramctrl.exec.eq(biclock.execute)
         
@@ -49,15 +63,37 @@ class MainModule(Elaboratable):
         m.d.comb+=ram.load.eq(ramctrl.memload)
         m.d.comb+=ram.save.eq(ramctrl.memstore)
         
+        m.d.comb+=self.writeReg.eq(biclock.execute & decode.writeReg)
+        
         
        
-        #m.d.comb+=ram.data.combo_clk.eq(bitclock.fetch)
         
         with m.If(biclock.fetch):
-            m.d.combo+=self.regIR.eq(ram.dat_r)
+            m.d.sync+=self.PC.eq(self.PC+1)
+        
+        m.d.sync+=self.regIR.eq(self.ram.dat_r)
             
         m.d.comb+=decode.instr.eq(self.regIR)
+        
+        m.d.comb+=ram.PC.eq(self.PC)
+        
+        m.d.comb+=registres.sr2.eq(self.regIR[0:3])
+        m.d.comb+=registres.sr1.eq(self.regIR[6:9])
+        m.d.comb+=registres.dr_sr.eq(self.regIR[9:12])
+        
         m.d.comb+=alu.IR.eq(self.regIR)
+        
+        m.d.comb+=alu.sr1.eq(registres.memoutsr1)
+        m.d.comb+=alu.sr2.eq(registres.memoutsr2)
+        
+        m.d.comb+=writeval.ALUrest.eq(alu.res)
+        
+        m.d.comb+=registres.dataIn.eq(writeval.RegIn)
+        m.d.comb+=registres.writeReg.eq(self.writeReg)
+        
+        
+        
+        
         
         
         
@@ -72,7 +108,9 @@ class MainModule(Elaboratable):
 
 
 if __name__ == "__main__":
-    instructions = [0b1100100000001010, 0b1010101010101010, 0b1111000011110000]
+    instructions = [0x1025, 0x12a6, 0x1040] # correspond ADD R0,R0,5
+	                                                    #ADD R1,R2,6
+	                                                    #ADD R0,R1,R0
     dut = MainModule(instructions)
     sim = Simulator(dut)
 
@@ -85,10 +123,9 @@ if __name__ == "__main__":
 
     # Définir le processus de simulation
     def proc():
-        for inst in instructions:  # On exécute 10 cycles pour voir l'évolution du PC
+        for i in range(10):  # On exécute 10 cycles pour voir l'évolution du PC
             #print(f"Cycle : regIR = {yield dut.regIR}") 
             print(f"PC: {(yield dut.PC)}, Fetch: {(yield dut.biclock.fetch)}, Execute: {(yield dut.biclock.execute)}")
-            yield dut.regIR.eq(inst)
             yield Tick()
 
     # Ajouter le processus à la simulation

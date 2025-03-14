@@ -1,6 +1,8 @@
 from nmigen import *
 from nmigen.back.pysim import *
 
+from nmigen.hdl.mem import *
+
 
 
 depth_memory=256
@@ -22,33 +24,56 @@ class Ram(Elaboratable):
         self.w_adr=Signal(16)
         self.we=Signal()
 
-        self.rdport=self.data.read_port()
-        self.wrport=self.data.write_port()
+        
         
         
         self.load=Signal()
         self.save=Signal()
+        
+        self.PC=Signal(unsigned(16))
         
         
         
         
     def elaborate(self,platform):
         m=Module()
+        
+        rdport=self.data.read_port(domain="clock")
+        wrport=self.data.write_port(domain="memst")
+        
 
-        m.submodules.rdport =self.rdport
-        m.submodules.wrport=self.wrport
-
-        with m.If(self.load):
-          m.d.sync+=self.r_adr.eq(self.r_adr+1)
+        m.submodules.rdport =rdport
+        m.submodules.wrport=wrport
+        
+        clock=ClockDomain(name="clock",clk_edge="neg")
+        m.domains+=clock
+        
+        m.d.comb+=ClockSignal("clock").eq(self.load)
+        
+        
+        m.d.comb+=self.r_adr.eq(self.PC)
+        m.d.comb+=rdport.addr.eq(self.r_adr)
+        
+        
+       
+        m.d.comb+=self.dat_r.eq(rdport.data)
           
-          m.d.combo+=self.rdport.addr.eq(self.r_adr)
-          m.d.combo+=self.dat_r.eq(self.rdport.data)
+          
+        
+          
+        memst=ClockDomain(name="memst",clk_edge="pos")
+        
+        m.domains+=memst
+        
+        m.d.comb+=ClockSignal("memst").eq(self.save)
         
         
-        m.d.combo+=self.wrport.addr.eq(self.w_adr)
-        m.d.combo+=self.wrport.data.eq(self.data_w)
+        
+        
+        m.d.comb+=wrport.addr.eq(self.w_adr)
+        m.d.comb+=wrport.data.eq(self.data_w)
 
-        m.d.combo+=self.wrport.en.eq(self.save)
+        m.d.comb+=wrport.en.eq(self.save)
     
         
         return m

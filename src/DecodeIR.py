@@ -59,7 +59,6 @@ class DecodeIR(Elaboratable):
     
     
     
-"""
     ## typeInstruction -> Selon l'opcode renvoie le type d'instruction correspondante
     def typeInstruction(self) :
         bit0 = yield (self.opcode & 1)
@@ -119,4 +118,4 @@ if __name__ == "__main__" :
     with sim.write_vcd('tests/DecodeIR.vcd', 'tests/DecodeIR.gtkw') :
         sim.run()
         
-"""
+
