@@ -2,6 +2,7 @@ from nmigen import *
 from nmigen.back.pysim import *
 
 from registres import Registres
+from Ram import Ram
 
 class UniteChargement(Elaboratable) : 
     def __init__(self, registres, memoire) :
@@ -9,33 +10,40 @@ class UniteChargement(Elaboratable) :
         self.registres = registres
         # Déclaration de la mémoire
         self.memoire = memoire
-        # Déclaration d'un "ppointeur" de lecture
+        # Déclaration d'un port de lecture
         self.lecture = self.memoire.rdport
-        # Déclaration d'un "pointeur" d'écriture
-        self.write = self.memoire.wrport
+        # Déclaration d'un port d'écriture
+        self.ecriture = self.memoire.wrport
 
     def elaborate(self, platform) :
         unit = Module()
+        # Déclaration de la mémoire et des regsitres comme sous-modules
         # On déclare aussi la rame dans le Module
         unit.submodules.ram = self.memoire
         # On ajoute les registres à l'unité de chargement
         unit.submodules.registres = self.registres
-        # On déclare l'instruction actuelle (qui est sur 16 bits)
-        unit.submodules.lecture = self.lecture
+        
+        unit.submodules.r = self.lecture
+        unit.submodules.w = self.ecriture
 
+        # Si on doit récupérer une instruction
         with unit.If(self.registres.fetch_instruction) : 
             unit.d.sync += [
-                    # On place l'instruction que l'on va lire dans instruction_actuelle
-                    self.lecture.addr.eq(self.registres.pc),
+                    # On place l'instruction que l'on va lire
+                    self.memoire.r_adr.eq(self.registres.pc),
+
+                    # On place l'instrcution dans le registre d'instruction
+                    self.registres.ir.eq(self.memoire.dat_r),
                     
-                    # On place l'instrcution dans le registre de lecture
-                    self.registres.ir.eq(self.lecture.data),
-                    #self.registres.ir.eq(self.memoire.dat_r)
-
-                    # On incrémente le pointeur de lecture
+                    # On incrémente le compteur d'instruction
                     self.registres.pc.eq(self.registres.pc + 1)
+            ]
 
-                    # self.memoire.adr.eq(self.registres.pc)
+        # Si on doit écrire dans un registre
+        with unit.If(self.registres.write) :
+            unit.d.sync += [
+                    # Écriture de l'instruction
+                    self.memoire.data[self.memoire.w_adr].eq(self.memoire.data_w)
             ]
 
         return unit
@@ -49,17 +57,28 @@ if __name__ == "__main__" :
 
     sim = Simulator(uniteChargement)
     
-    def proc() : 
+    def proc():
+        # Test de la lecture des instructions en mémoire
         yield registres.fetch_instruction.eq(1)
-        yield Delay(1e-6)
+        yield Tick()
         print(f"Cycle 1 - PC: {yield registres.pc}, IR: {yield registres.ir:016b}")
-
+        
         yield registres.fetch_instruction.eq(1)
-        yield Delay(1e-6)
+        yield Tick()
         print(f"Cycle 2 - PC: {yield registres.pc}, IR: {yield registres.ir:016b}")
+        
+        # Test de l'écriture en mémoire
+        yield registres.write.eq(1)
+        yield memoire.w_adr.eq(1)  # On écrit à l'adresse 1
+        yield memoire.data_w.eq(0b0000111100001111)  # Valeur test
+        yield Tick()
+        yield registres.write.eq(0)
+        
+        # Vérification de l'écriture 
+        print(f"Écriture test - Adresse: 1, Valeur: {yield memoire.data[1]:016b}")
 
     sim.add_clock(1e-6)
     sim.add_sync_process(proc)
 
-    with sim.write_vcd('tests/UniteChargement.vcd', 'tests/UniteChargement.gtkw', traces=[registres.pc, registres.ir, registres.fetch_instruction]) : 
+    with sim.write_vcd('tests/UniteChargement.vcd', 'tests/UniteChargement.gtkw', traces=[registres.pc, registres.ir, registres.fetch_instruction, registres.write]): 
         sim.run()

@@ -13,14 +13,13 @@ class Registres(Elaboratable) :
         self.ssp = Signal(16) # Registre SSP
         self.fetch_instruction = Signal() # Permettera de valider le changement d'instruction
         self.next_IR = Signal(16)
+        self.write = Signal()
+
     
     def elaborate(self, platform) -> Module : 
         m = Module()
         # On initialise les registres
-        m.d.sync += [ self.pc.eq(0), self.ir.eq(0), self.psr.eq(0), self.usp.eq(0), self.ssp.eq(0) ]
+        m.d.sync += [ self.psr.eq(0), self.usp.eq(0), self.ssp.eq(0) ]
         m.d.comb += [ self.regR[i].eq(0) for i in range(6) ]
-
-        with m.If(self.fetch_instruction) : 
-            m.d.sync += self.ir.eq(self.next_IR)
 
         return m
