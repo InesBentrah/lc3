@@ -1,88 +1,83 @@
 from nmigen import *
 from nmigen.back.pysim import Simulator, Tick
 
+'''
+    DecodeIR est une simulation du circuit logique DecodeIR.
+    Cette classe aura pour bût de fractionner une instruction afin d'isoler les données nécessaires au traitement de celle-ci.
+'''
+
 class DecodeIR(Elaboratable):
-    
-    ## fonction init -> mise en place du constructeur qui contiendra 
     def __init__(self):
-        # Les 16 bits de l'instruction
+        '''
+            Constructeur de DecodeIR.
+            instr : Signal de 16 Bbits qui contiendra l'instruction
+            opcode : Signal de 4 bits qui contiendra l'opcode permettant d'identifier l'opération de l'instruction
+            Sreg : Signal de 3 bits qui contiendra le registre source de l'instruction
+            Dreg : Signal de 3 bits qui contiendra le registre destination de l'instruction
+            immediat : Signal de 5 bits qui contiendra l'immédiat de l'instruction
+            
+            load : Signal qui permettra de signaler une instruction de dechargement
+            store : Signal qui permettra de signaler une instruction de chargement
+            alu : Signal qui permettra de signaler une instruction arithmétique
+            jump : Signal qui permettra de signaler une instruction de saut
+            writeReg : Signal qui permettra de signaler une instrction qui écrira dans un registre
+        '''
         self.instr = Signal(unsigned(16))
-        # Les 5 bits de l'opcode
         self.opcode = Signal(unsigned(4))
-        # Les 5 bits du registre source
         self.Sreg = Signal(unsigned(3))
-        # Les 5 bits du registre destination
         self.Dreg = Signal(unsigned(3))
-        # Les 5 bits de l'immediat
         self.immediat = Signal(unsigned(6))
         
         self.load=Signal()
         self.store=Signal()
         self.alu=Signal()
         self.jump=Signal()
-        
         self.writeReg=Signal()
 
-    ## elaborate -> Renvoie du découpage de l'instruction afin de mettre en place les éléments dans l'objet Decode
     def elaborate(self, platform) :
+        '''
+            Cette fonction définit la logique de DecodeIR.
+        '''
         # On crée un module qui contiendra le découpage du binaire de l'instruction
         instruction = Module()
 
-        #instruction.domains.sync = ClockDomain("sync", clk_edge = "neg")
+        instruction.domains.sync = ClockDomain("sync", clk_edge = "neg")
 
         # Mise en place du découpage de l'instruction
         instruction.d.comb += [
             self.opcode.eq(self.instr[12:16]), # Opcode se trouve aux position 12 à 15
             self.Sreg.eq(self.instr[9:12]), # Registre siurce se trouve aux position 9 à 11
             self.Dreg.eq(self.instr[6:9]), # Registre destination se trouve aux positions 6 à 8
-            self.immediat.eq(self.instr[0:6]), # Immediat se trouve aux positions 0 à 5
+            self.immediat.eq(self.instr[0:6]), # Immediat se trouve aux positions 0 à 5 
             
-            
-            #ajouter les envoie signaux aux autres modules @author Sisi
+            # ajouter les envoie signaux aux autres modules @author Sisi
             self.load.eq(self.instr[13] & self.instr[12]),
             self.store.eq(self.instr[13] & (~self.instr[12]) ),
             self.alu.eq( (~self.instr[13]) & self.instr[12]),
             self.jump.eq(~(self.instr[13] | self.instr[12])),
             
-            
-            #signal indique qu'il y a une ecriture à écrire sur les 8 registres  R0 à R7 @author Sisi
+            # signal indique qu'il y a une ecriture à écrire sur les 8 registres  R0 à R7 @author Sisi
             # les instructions qui modifient les registres sont les instruction de famille arith, de load et de JSR avec op 0100
             self.writeReg.eq(self.alu | self.load | (self.jump & ~self.instr[15] & self.instr[14]))
-        ]
-        
-        
+        ] 
 
         return instruction
     
     
-    
-    
-    
-    
-    ## typeInstruction -> Selon l'opcode renvoie le type d'instruction correspondante
     def typeInstruction(self) :
-        bit0 = yield (self.opcode & 1)
-        bit1 = yield ((self.opcode >> 1) & 1)
-
-        if  ( (bit1, bit0) ==(1,1)) :
+        '''
+            Cette fonction permettra de renvoyer la chaîne de caractères correspondant au type d'instruction.
+        '''
+        if (yield self.load) == 1 :
             print("DECHARGEMENT")
-        elif ((bit1, bit0) ==(1,0)):
+        elif (yield self.store) == 1 :
             print("CHARGEMENT")
-        elif ((bit1,bit0)==(0,1)):
+        elif (yield self.alu) == 1 :
             print("ARITH")
-            
-        elif ((bit1,bit0)==(0,0)):
+        elif (yield self.jump) == 1 :
             print("SAUT")
-            
         else : 
-            return "ERROR"
-            
-            
-            
-        
-            
-            
-      
+            return "ERROR"  
 
 def testValide(dut, instruction, opcode, sreg, dreg, immediat, typeinstruction) : 
     yield dut.instr.eq(instruction)

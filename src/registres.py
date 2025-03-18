@@ -1,14 +1,30 @@
 from nmigen import *
 from nmigen.back.pysim import *
-
 from nmigen.lib.coding import *
 
-
+'''
+    Registres est une classe permttant de simuler un circuit logique contenant les registres nécessaires au micro_processeeur LC-3 et des Signaux supplémentaires afin de permettre des opérations sur ceux ci.
+'''
 
 class Registres(Elaboratable) : 
-    # Tout les registres seront sur 16 bits
     def __init__(self) :
-        
+        '''
+           Constructeur de Registres.
+
+           writeReg : 
+           sr1 : 
+           sr2 : 
+           dr_sr :
+           dataIn : 
+           regR : Tableau contenant toutes les valeurs des registres de R0 à R7
+           psr : 
+           usp : 
+           ssp : 
+           next_IR : 
+           memoutsr1 : 
+           memoutsr2 : 
+           memoutdr_sr : 
+        '''
         self.writeReg=Signal()
         self.sr1=Signal(unsigned(3))
         self.sr2=Signal(unsigned(3))
@@ -27,10 +43,6 @@ class Registres(Elaboratable) :
         self.memoutsr1=Signal(unsigned(16))
         self.memoutsr2=Signal(unsigned(16))
         self.memoutdr_sr=Signal(unsigned(16))
-        
-        
-       
-        
     
     def elaborate(self, platform) -> Module : 
         m = Module()
@@ -71,8 +83,6 @@ class Registres(Elaboratable) :
         m.d.r6+=self.regR[6].eq(self.dataIn)
         m.d.r6+=self.regR[7].eq(self.dataIn)
         
-        
-        
         #PARTIE LECTURE
         
         m.d.comb+=self.memoutsr1.eq(
@@ -94,12 +104,6 @@ class Registres(Elaboratable) :
                 Mux(self.dr_sr[1],Mux(self.dr_sr[0],self.regR[7],self.regR[6]),Mux(self.dr_sr[0],self.regR[5],self.regR[4]) ) ,
                 Mux(self.dr_sr[1],Mux(self.dr_sr[0],self.regR[3],self.regR[2]),Mux(self.dr_sr[0],self.regR[1],self.regR[0]))
             ))
-        
-        
-        
-        
-        
-            
             
             
         """

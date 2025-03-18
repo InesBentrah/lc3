@@ -3,20 +3,28 @@ from nmigen.back.pysim import *
 
 from DecodeIR import DecodeIR
 
+'''
+    BiClock est une classe qui simule un circuit logique de gestion de l'horloge d'un processeur, afin de de créer des cycles pour chaques opération.
+'''
 
 class BiClock(Elaboratable):
     def __init__(self):
-        
-        # Signal pour récupérer l'instruction à partir de la RAM
+        '''
+            Constructeur de BiClock.
+            fetch : Signal qui nous signalera que l'on doit à partir de la RAM
+            execute : Signal qui nous signalera l'execution d'une instruction
+            regClock: Signal qui nous signalera la gestion des instructions
+        '''
         self.fetch = Signal()
-        # Signal pour exécuter l'instruction
         self.execute = Signal()
-        # Horloge pour la gestion des instructions
         self.regClock = Signal()
     
         
 
     def elaborate(self, platform):
+        '''
+            Mise en place de la logique de BiClock
+        '''
         m = Module()
 
         # Création d'une horloge sur front descendant

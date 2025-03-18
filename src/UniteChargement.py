@@ -4,8 +4,20 @@ from nmigen.back.pysim import *
 from registres import Registres
 from Ram import Ram
 
+'''
+    UniteChargement est une classe qui simule un circuit logique faisant le lien entre la RAM et les registres.
+'''
+
 class UniteChargement(Elaboratable) : 
     def __init__(self, registres, memoire) :
+        '''
+            Constructeur de l'Unite de chargement.
+
+            registres : Instance de la classe Registres (Registres.py)
+            memoire : Instance de la classe Ram (Ram.py)
+            fetch : Signal qui indiquera le chargement d'une donnée
+            PC : 
+        '''
         # Attribution des registres à l'unité de chargement
         self.registres = registres
         # Déclaration de la mémoire
@@ -28,6 +40,9 @@ class UniteChargement(Elaboratable) :
         
 
     def elaborate(self, platform) :
+        '''
+            Fonction qui permet de mettre en place la logique de l'Unité de chargement.
+        '''
         unit = Module()
         # On déclare aussi la rame dans le Module
         unit.submodules.ram = self.memoire
