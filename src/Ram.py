@@ -38,6 +38,11 @@ class Ram(Elaboratable):
     def elaborate(self,platform):
         m=Module()
         
+        clock=ClockDomain(name="clock",clk_edge="pos")
+        m.domains+=clock
+        
+        m.d.comb+=ClockSignal("clock").eq(self.load)
+        
         rdport=self.data.read_port(domain="clock")
         wrport=self.data.write_port(domain="memst")
         
@@ -45,10 +50,7 @@ class Ram(Elaboratable):
         m.submodules.rdport =rdport
         m.submodules.wrport=wrport
         
-        clock=ClockDomain(name="clock",clk_edge="neg")
-        m.domains+=clock
         
-        m.d.comb+=ClockSignal("clock").eq(self.load)
         
         
         m.d.comb+=self.r_adr.eq(self.PC)
