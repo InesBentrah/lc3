@@ -102,9 +102,14 @@ if __name__ == "__main__" :
     sim = Simulator(dut)
     def proc():
     # Test de différentes instructions avec les résultats attendus
+        print("\n")
         yield from testValide(dut, 0b1100100000001010, 0b1100, 0b100, 0b000, 0b001010, "SAUT")
+        
+        print("\n")
         yield from testValide(dut, 0b1010101000000101, 0b1010, 0b101, 0b000, 0b000101, "CHARGEMENT")
+        print("\n")
         yield from testValide(dut, 0b1111000000000011, 0b1111, 0b000, 0b000, 0b000011, "DECHARGEMENT")
+        print("\n")
         yield from testValide(dut, 0b0000000000000000, 0b0000, 0b000, 0b000, 0b000000, "SAUT")
 
     sim.add_clock(1e-6)
