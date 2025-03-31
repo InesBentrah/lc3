@@ -1,0 +1,8 @@
+[dumpfile] "/home/inescassis/CoursM1/ProjetLong/projet-de-programmation/src/tests/nzp.vcd"
+[dumpfile_size] 375
+[treeopen] top.
+@22
+top.res[15:0]
+top.nzp[2:0]
+top.condition
+I[15:0]
