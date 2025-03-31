@@ -5,8 +5,8 @@ from nmigen.back.pysim import *
     ALU est une classe simulant un circuit logique ayant pour but d'effectuer des opérations logiques et arithmétiques.
 '''
 class Alu(Elaboratable):
-     def __init__(self):
-         '''
+    def __init__(self):
+        '''
             Constructeur de l'ALU.
 
             IR : Signal sur 16 bits qui contiendra l'instruction en cours de traitement
@@ -16,7 +16,7 @@ class Alu(Elaboratable):
             op : Signal sur 2 bits qui contiendra l'encodage de l'opération effectué (les 2 premiers bits de IR)
             useCst : SIgnal sur 1 bit qui indiquera la presence d'un immédiat (le 6ème bit de IR)
             res : Signal sur 16 bits qui contiendra le resultat de l'opération effectué
-         '''
+        '''
         self.IR=Signal(unsigned(16))
         self.cst=Signal(unsigned(16))
         self.sr1=Signal(unsigned(16))
