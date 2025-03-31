@@ -11,6 +11,8 @@ from ALU import Alu
 from registres import Registres
 from writeVal import WriteVal
 
+from RegPC import RegPC
+
 
 class MainModule(Elaboratable):
     def __init__(self,data):
@@ -36,6 +38,12 @@ class MainModule(Elaboratable):
 
     def elaborate(self, platform):
         m = Module()
+        
+        
+        sync = ClockDomain("sync", clk_edge="neg")
+        m.domains += sync
+        
+        #declarer tous les sous circuits
         m.submodules.decode=decode=self.decodeIR
         m.submodules.biclock=biclock=self.biclock
         m.submodules.ramctrl=ramctrl=self.ramctrl
@@ -62,8 +70,6 @@ class MainModule(Elaboratable):
         
         #indiquer quand on a besoin ecrire dans une registre parmi R0 .. R7
         m.d.comb+=self.writeReg.eq(biclock.execute & decode.writeReg)
-        
-        
         
         
             
@@ -113,7 +119,7 @@ class MainModule(Elaboratable):
         m.d.comb+=nzp.res.eq(alu.res)
         m.d.comb+=nzp.IR.eq(self.regIR)
         m.d.comb+=GetAddr.IR.eq(self.regIR)
-        m.d.comb+=GetAddr.PC.eq(self.PC)
+        m.d.comb+=GetAddr.PC.eq(regPC.PC)
         m.d.comb+=GetAddr.BaseR.eq(registres.memoutsr1)
         m.d.comb+=GetAddr.fetch.eq(decode.load | decode.store)
 
@@ -133,7 +139,7 @@ if __name__ == "__main__":
     def proc():
         for i in range(10):  # On exécute 10 cycles pour voir l'évolution du PC
             #print(f"Cycle : regIR = {yield dut.regIR}") 
-            print(f"PC: {(yield dut.PC)}, Fetch: {(yield dut.biclock.fetch)}, Execute: {(yield dut.biclock.execute)}")
+            print(f"PC: {(yield dut.regPC.PC)}, Fetch: {(yield dut.biclock.fetch)}, Execute: {(yield dut.biclock.execute)}")
             yield Tick()
 
     # Ajouter le processus à la simulation

@@ -49,7 +49,7 @@ class Ram(Elaboratable):
         m.submodules.wrport=wrport
         
         # Déclaration de l'horloge
-        clock=ClockDomain(name="clock",clk_edge="neg")
+        clock=ClockDomain(name="clock",clk_edge="pos")
         m.domains+=clock
         
         m.d.comb+=ClockSignal("clock").eq(self.load)

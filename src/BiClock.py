@@ -27,10 +27,6 @@ class BiClock(Elaboratable):
         '''
         m = Module()
 
-        # Création d'une horloge sur front descendant
-        sync = ClockDomain("sync", clk_edge="neg")
-        m.domains += sync
-
         # Diviser l'horloge en deux phases (fetch et execute)
         m.d.sync += self.regClock.eq(~self.regClock)
 
