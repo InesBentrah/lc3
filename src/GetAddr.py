@@ -4,7 +4,7 @@ from nmigen.back.pysim import *
 '''
     GetAddr est une classe simulant un circuit logique permettant d'obtenir l'adresse en entrée de la RAM.
 '''
-class getaddr(Elaboratable) : 
+class GetAddr(Elaboratable) : 
     '''
         Constructeur de GetAddr.
 
@@ -23,7 +23,7 @@ class getaddr(Elaboratable) :
     
     def elaborate(self, platform) : 
         '''
-            Fonction qui met en place la logique de getaddr
+            Fonction qui met en place la logique de GetAddr
         '''
         a = Module()
         a.domains.sync = ClockDomain("sync", clk_edge = "neg")
@@ -50,7 +50,7 @@ class getaddr(Elaboratable) :
 
 
 if __name__ == "__main__":
-    dut = getaddr()
+    dut = GetAddr()
 
     sim = Simulator(dut)
     
@@ -82,6 +82,6 @@ if __name__ == "__main__":
     sim.add_clock(1e-6)
     sim.add_sync_process(proc)
 
-    with sim.write_vcd('tests/getaddr.vcd', 'tests/getaddr.gtkw', traces=[dut.PC, dut.IR, dut.BaseR, dut.fetch, dut.addr]) : 
+    with sim.write_vcd('tests/GetAddr.vcd', 'tests/GetAddr.gtkw', traces=[dut.PC, dut.IR, dut.BaseR, dut.fetch, dut.addr]) : 
         sim.run()
 
