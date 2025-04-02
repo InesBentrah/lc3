@@ -26,11 +26,11 @@ class GetAddr(Elaboratable) :
             Fonction qui met en place la logique de GetAddr
         '''
         a = Module()
-        a.domains.sync = ClockDomain("sync", clk_edge = "neg")
+        #a.domains.sync = ClockDomain("sync", clk_edge = "neg")
 
         # Variables qui contiendront les offset de IR
-        off9 = Signal(16, reset = 0)
-        off6 = Signal(16, reset = 0)
+        off9 = Signal(signed(16), reset = 0)
+        off6 = Signal(signed(16), reset = 0)
 
         # Signal qui indiquera une instruction de chargement (Load ou Store)
         load_store = self.IR[14:16]
@@ -39,13 +39,17 @@ class GetAddr(Elaboratable) :
         a.d.comb += off9.eq(self.IR[0:9].as_signed())
         a.d.comb += off6.eq(self.IR[0:6].as_signed())
 
-        # Multiplexeur qui placera la bonne valeur de addr
-        a.d.comb += self.addr.eq(
-            Mux(self.fetch, self.BaseR + off6, 
-                Mux(load_store == 0b00, self.PC + off9, self.BaseR)
-            )
-        )
-
+        ##si bit 14 =1 alors baseR -> addr=baseR+offset(6) 
+        # sinon addr = PC+1+offset(9)
+        with a.If(self.fetch | (~self.IR[13])):
+            a.d.comb+=self.addr.eq(self.PC)
+        
+        with a.Else():
+            with a.If(self.IR[14]):
+                a.d.comb+=self.addr.eq(self.BaseR+off6)
+            with a.Else():
+                a.d.comb+=self.addr.eq(self.PC+1+off9)
+                
         return a
 
 

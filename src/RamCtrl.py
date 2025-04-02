@@ -32,7 +32,7 @@ class RamCtrl(Elaboratable):
     
         # Initialisation des variables memload et memstore
         m.d.comb+=self.memload.eq(self.fetch | (self.load & self.exec))
-        m.d.comb+=self.memstore.eq(self.exec | (self.store & self.exec))
+        m.d.comb+=self.memstore.eq(self.store & self.exec)
         
         return m
     

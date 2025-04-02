@@ -18,20 +18,25 @@ class nzp(Elaboratable) :
         self.res = Signal(unsigned(16))
         self.IR = Signal(unsigned(16))
         self.nzp = Signal(unsigned(3))
+        self.writeReg=Signal()
         self.condition = Signal()
 
     def elaborate(self, platform) : 
         m = Module()
-        m.domains.sync = ClockDomain("sync", clk_edge = "neg")      
-
+        m.domains+= ClockDomain("writereg", clk_edge = "neg")
+        m.d.comb+=ClockSignal("writereg").eq(self.writeReg)
+        
         with m.If(self.res == 0) : 
-            m.d.comb += self.nzp.eq(0b010)
+            m.d.writereg += self.nzp.eq(0b010)
         with m.Elif(self.res[15] == 1) : 
-            m.d.comb += self.nzp.eq(0b100)
+            m.d.writereg += self.nzp.eq(0b100)
         with m.Else() : 
-            m.d.comb += self.nzp.eq(0b001)
+            m.d.writereg += self.nzp.eq(0b001)
 
-        m.d.comb += self.condition.eq(self.nzp.any())
+        m.d.comb += self.condition.eq( 
+                                      (self.nzp[0] & self.IR[9]) | 
+                                      (self.nzp[1] & self.IR[10]) |
+                                      (self.nzp[2] & self.IR[11]) )
 
         return m
 

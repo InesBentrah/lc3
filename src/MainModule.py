@@ -66,6 +66,9 @@ class MainModule(Elaboratable):
         
         m.d.comb+=ram.load.eq(ramctrl.memload)
         m.d.comb+=ram.save.eq(ramctrl.memstore)
+        m.d.comb+=ram.r_adr.eq(GetAddr.addr)
+        m.d.comb+=ram.w_adr.eq(GetAddr.addr)
+        m.d.comb+=ram.data_w.eq(registres.memoutdr_sr)
         
         
         #indiquer quand on a besoin ecrire dans une registre parmi R0 .. R7
@@ -86,10 +89,8 @@ class MainModule(Elaboratable):
         
         m.d.comb+=decode.instr.eq(self.regIR)
         
-        m.d.comb+=ram.PC.eq(regPC.PC)
         
        
-        #utiliser directement les attribut de decodeIR
         m.d.comb+=registres.sr2.eq(self.regIR[0:3])
         m.d.comb+=registres.sr1.eq(self.regIR[6:9])
         m.d.comb+=registres.dr_sr.eq(self.regIR[9:12])
@@ -102,12 +103,17 @@ class MainModule(Elaboratable):
         m.d.comb+=alu.sr2.eq(registres.memoutsr2)
         
         m.d.comb+=writeval.ALUrest.eq(alu.res)
+        m.d.comb+=writeval.IR.eq(self.regIR)
+        m.d.comb+=writeval.load.eq(ramctrl.load)
+        m.d.comb+=writeval.MemOut.eq(ram.dat_r)
+        m.d.comb+=writeval.PC.eq(regPC.PC)
+        
         
         
         #connecter les registre avec writeVal pour faire une ecriture  
         # donnée fourni par writeval dans une registre
         m.d.comb+=registres.dataIn.eq(writeval.RegIn)
-        m.d.comb+=registres.writeReg.eq(self.writeReg)
+        m.d.comb+=registres.writeReg.eq(self.writeReg )
         
         
         #connecter regPC avec le circuit biclock , registres , decodeIR , NZP, et RAM
@@ -115,21 +121,81 @@ class MainModule(Elaboratable):
         m.d.comb+=regPC.IR.eq(self.regIR)
         m.d.comb+=regPC.JumpInstr.eq(self.decodeIR.jump)
         m.d.comb+=regPC.sr1.eq(registres.memoutsr1)
+        m.d.comb+=regPC.condition.eq(nzp.condition)
+        
 
-        m.d.comb+=nzp.res.eq(alu.res)
+        m.d.comb+=nzp.res.eq(writeval.RegIn)
         m.d.comb+=nzp.IR.eq(self.regIR)
+        m.d.comb+=nzp.writeReg.eq(self.writeReg)
+        
         m.d.comb+=GetAddr.IR.eq(self.regIR)
         m.d.comb+=GetAddr.PC.eq(regPC.PC)
         m.d.comb+=GetAddr.BaseR.eq(registres.memoutsr1)
-        m.d.comb+=GetAddr.fetch.eq(decode.load | decode.store)
+        m.d.comb+=GetAddr.fetch.eq(biclock.fetch)
+        
+        
 
         return m
 
-if __name__ == "__main__":
-    instructions = [0x1025, 0x12a6, 0x1040] # correspond ADD R0,R0,5
-	                                                    #ADD R1,R2,6
-	                                                    #ADD R0,R1,R0
-    dut = MainModule(instructions)
+if __name__ == "__main__":  # correspond
+    instructions1 = [0xe20a, # LEA R1, str
+                    0x1060, #ADD R0, R1, 0
+                    0X6400, #LDR R2, R0, 0
+                    0x0403, #BRz endw
+                    0x1021, #ADD R0, R0, 1
+                    0x6400, #LDR R2, R0, 0
+                    0x0bfd, #BRnp loop
+                    0x927f, #NOT R1, R1
+                    0X1261, #ADD R1, R1, 1
+                    0x1001, #ADD R0, R0, R1
+                    0X0fff, #BR finish
+                    0X0041,# str:    .STRINGZ "Akdhkhdkhdhk"
+                    0x006b,
+                    0x0064,
+                    0X0068,
+                    0x006b,
+                    0X0068,
+                    0X0064,
+                    0X006b,
+                    0x0068,
+                    0x0064, 
+                    0x0068, 
+                    0x006b,
+                    0X0000  ] 
+    
+    instructions2=[0x2008, #LD R0,string
+                   0X200f, #LD R0,nbr1
+                   0x200f, #LD R0,nbr2
+                   0x200f, #LD R0,nbr3
+                   0x300c, #ST R0,nbr1
+                   0x1262, #ADD R1,R1,2
+                   0x320b,#ST R1,nbr2
+                   0x14a3, #ADD R2,R2,3
+                   0x340a, #ST R2,nbr3
+                   0x0061, #string:   .STRINGZ "abcdefg"
+                   0x0062,
+                   0x0063,
+                   0x0064,
+                   0x0065,
+                   0x0066,
+                   0x0067,
+                   0x0000,
+                   0x000a, #nbr1 :	.FILL 10
+                   0x0014, #nbr2 : .FILL 20
+                   0x0061, #nbr3 : .STRINGZ "a"
+                   0x0000]
+    instructions3=[0x2203, #Charger une base d'adresse dans R1
+                   0x2403, #Charger une valeur dans R2
+                   0x7442,  # Stocker R2 à l'adresse (BaseR + 2)
+                   0x6642, #Charger la valeur stockée dans R3 pour vérifier
+                   0x000a, #Adresse de base
+                   0x1234 ] #Valeur à stocker
+	                                                  
+                                                   
+    instructions4=[0xa200, #Charger la valeur stockée à l'adresse pointée par PTR
+                   0x0002, #L'adresse de la donnée est stockée ici
+                   0xabcd]  #La valeur à charger est ici
+    dut = MainModule(instructions4)
     sim = Simulator(dut)
 
     # Ajouter un signal d'horloge pour la simulation
@@ -137,7 +203,7 @@ if __name__ == "__main__":
 
     # Définir le processus de simulation
     def proc():
-        for i in range(10):  # On exécute 10 cycles pour voir l'évolution du PC
+        for i in range(100):  # On exécute 10 cycles pour voir l'évolution du PC
             #print(f"Cycle : regIR = {yield dut.regIR}") 
             print(f"PC: {(yield dut.regPC.PC)}, Fetch: {(yield dut.biclock.fetch)}, Execute: {(yield dut.biclock.execute)}")
             yield Tick()

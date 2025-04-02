@@ -70,9 +70,9 @@ class Registres(Elaboratable) :
         
         decoder=Decoder(8)
         m.submodules.decoder=decoder
-        m.d.comb+=decoder.n.eq(self.writeReg)
+        m.d.comb+=decoder.n.eq(~self.writeReg)
         m.d.comb+=decoder.i.eq(self.dr_sr)
-        
+            
         m.d.comb+=ClockSignal("r0").eq(self.writeReg&decoder.o[0])
         m.d.comb+=ClockSignal("r1").eq(decoder.o[1])
         m.d.comb+=ClockSignal("r2").eq(decoder.o[2])
@@ -116,16 +116,7 @@ class Registres(Elaboratable) :
             ))
             
             
-        """
-        m.d.sync += [ self.pc.eq(0), self.ir.eq(0), self.psr.eq(0), self.usp.eq(0), self.ssp.eq(0) ]
-        m.d.comb += [ self.regR[i].eq(0) for i in range(6) ]
         
-        
-        with m.If(self.fetch_instruction) : 
-            m.d.sync += self.ir.eq(self.next_IR)
-
-        
-        """
 
         
 

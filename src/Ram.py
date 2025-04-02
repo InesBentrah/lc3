@@ -20,7 +20,6 @@ class Ram(Elaboratable):
             we : Signal qui indiquera 
             load : Signal qui indiquera un chargement               
             save : Signal qui indiquera si l'on sauvegarde une valeur dans un regsitre
-            PC : Signal sur 16 bits contenant l'adresse de l'instruction courante
         '''
         self.data=Memory(width=width_memory,depth=depth_memory,init=data)
         self.r_adr=Signal(16)
@@ -32,7 +31,6 @@ class Ram(Elaboratable):
 
         self.load=Signal()
         self.save=Signal()
-        self.PC=Signal(unsigned(16))
         
     def elaborate(self,platform):
         '''
@@ -55,7 +53,6 @@ class Ram(Elaboratable):
         m.d.comb+=ClockSignal("clock").eq(self.load)
 
         # Initialisation des variables de la classe
-        m.d.comb+=self.r_adr.eq(self.PC)
         m.d.comb+=rdport.addr.eq(self.r_adr)
         m.d.comb+=self.dat_r.eq(rdport.data)
           

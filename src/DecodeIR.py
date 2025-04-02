@@ -41,25 +41,19 @@ class DecodeIR(Elaboratable):
         # On crée un module qui contiendra le découpage du binaire de l'instruction
         instruction = Module()
 
-        instruction.domains.sync = ClockDomain("sync", clk_edge = "neg")
 
         # Mise en place du découpage de l'instruction
-        instruction.d.comb += [
-            self.opcode.eq(self.instr[12:16]), # Opcode se trouve aux position 12 à 15
-            self.Sreg.eq(self.instr[9:12]), # Registre siurce se trouve aux position 9 à 11
-            self.Dreg.eq(self.instr[6:9]), # Registre destination se trouve aux positions 6 à 8
-            self.immediat.eq(self.instr[0:6]), # Immediat se trouve aux positions 0 à 5 
+        instruction.d.comb += self.opcode.eq(self.instr[12:16]) # Opcode se trouve aux position 12 à 15
+        instruction.d.comb +=self.Sreg.eq(self.instr[9:12]) # Registre siurce se trouve aux position 9 à 11
+        instruction.d.comb +=self.Dreg.eq(self.instr[6:9])# Registre destination se trouve aux positions 6 à 8
+        instruction.d.comb +=self.immediat.eq(self.instr[0:6]) # Immediat se trouve aux positions 0 à 5 
             
-            # ajouter les envoie signaux aux autres modules @author Sisi
-            self.load.eq(self.instr[13] & self.instr[12]),
-            self.store.eq(self.instr[13] & (~self.instr[12]) ),
-            self.alu.eq( (~self.instr[13]) & self.instr[12]),
-            self.jump.eq(~(self.instr[13] | self.instr[12])),
-            
-            # signal indique qu'il y a une ecriture à écrire sur les 8 registres  R0 à R7 @author Sisi
-            # les instructions qui modifient les registres sont les instruction de famille arith, de load et de JSR avec op 0100
-            self.writeReg.eq(self.alu | self.load | (self.jump & ~self.instr[15] & self.instr[14]))
-        ] 
+        instruction.d.comb +=self.store.eq(self.instr[13] & self.instr[12])
+        instruction.d.comb +=self.load.eq(self.instr[13] & (~self.instr[12]))
+        instruction.d.comb +=self.alu.eq( (~self.instr[13]) & self.instr[12])
+        instruction.d.comb +=self.jump.eq(~(self.instr[13] | self.instr[12]))
+        instruction.d.comb +=self.writeReg.eq(self.alu | self.load | (self.jump & ~self.instr[15] & self.instr[14]))
+        
 
         return instruction
     

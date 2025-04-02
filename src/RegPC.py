@@ -29,7 +29,6 @@ class RegPC(Elaboratable):
         
         
         
-        
         with m.If(self.JumpInstr &  (  self.IR[15] | self.IR[14]  | self.condition )  ):
             #JMP ou JSRR utiliser PC <-BaseR
             with m.If(  self.IR[14]   &  ~(self.IR[11]) ):
@@ -37,11 +36,11 @@ class RegPC(Elaboratable):
             
             #JSR off 11 : PC <- PC+offset11
             with m.Elif( self.IR[14] & self.IR[11]  ):
-                m.d.execute+=self.PC.eq(self.PC+1+ (self.IR[0:11].as_unsigned()))
+                m.d.execute+=self.PC.eq(self.PC+1+ (self.IR[0:11].as_signed()))
             
             #BR off 9 : PC <- PC+offset9
             with m.Else():
-                m.d.execute+=self.PC.eq(self.PC+1 +(self.IR[0:9].as_unsigned()) ) 
+                m.d.execute+=self.PC.eq(self.PC+1 +(self.IR[0:9].as_signed()) ) 
                 
             
             
@@ -49,10 +48,8 @@ class RegPC(Elaboratable):
             m.d.execute+=self.PC.eq(self.PC +1)
         
         return m
-            
-            
-            
-            
+    
+
             
             
         
