@@ -19,11 +19,11 @@ Supplémentaires	Optimisation, extensions avancées, portabilité, fonctionnalit
 
 
 ▶ Testabilité : comment tester si le projet est réussi ? proposer des protocoles de test (de préférence automatiques, CI, . . . )
-1/2- On teste sur les instructions à l'aide de langage assembleur
+1/2- On teste sur les instructions à l'aide de langage assembleu.On écrit des programme en langage d'assembleur à l'aide un script qui transferer les programmes en langage binaire puis on les teste dans le processus implémenté . 
 
 
 ▶ Originalité du projet (sujet, méthode, etc.).
-Le projet fusionne l'apprentissage théorique de l'architecture LC3 avec sa mise en œuvre pratique sous forme de conception matérielle en utilisant un outil de generation de circuit comme nmigen
+Le projet fusionne l'apprentissage théorique de l'architecture LC3 avec sa mise en œuvre pratique sous forme de conception matérielle en utilisant un outil de generation de circuit comme nmigen , qui est une librairie de python 
     
 
 ▶ Pourquoi ce n’est pas qu’un collage d’API ? 
@@ -34,13 +34,24 @@ Ce n'est pas un "collage d'API" car le projet nécessite de décrire chaque dét
 Jalons 1  depuis la date de validation à fevrier : 
 1-unité de controle :
     fonctionnalité :
-                 - Decodage des instructions
-                 - generation des signaux de controle pour les autres modules
-                 - Gestion des etats ( fetch decode execute etc)
-                 - support des interruption 
-2- Chemin de donnes : (tout ce qui concerne la registre )
-    resgistre +PC + IR + NZP
+                 - Decodage des instructions . Un module prend en entrée l'instruction IR 
+                 puis le decode afin de génerer des signaux permettant d'informer les modules responsable à l'étatpe d'execution. 
 
+                 - generation des signaux de controle pour les autres modules : 
+
+                 - Gestion des etats ( fetch decode execute etc): 
+                 - support des interruption ( !!!!! ne peut pas implementer sans materiel)
+2- Chemin de donnes : (tout ce qui concerne la registre )
+    resgistre +PC + IR + NZP : Il existe 8 registres generaux dans 
+
+
+Test : 
+    Sur un benchmark, si à chaque front d'horloge l'état du circuit alterne entre fetch et execute, alors :
+
+    - À chaque fetch, le décodeur lit l'entrée IR fournie par la mémoire principale, puis la décode et génère les signaux en fonction de la famille d'opérations (arithmétique, JUMP, LOAD, STORE).
+
+    - Pour la partie registres, il doit être capable de lire les registres demandés par le circuit et de les fournir en sortie.
+    De plus, certaines instructions effectuent des écritures dans les registres. Le module de registres doit écrire dans le registre désigné par l'instruction une donnée fournie en entrée.
 
     
 
@@ -49,9 +60,19 @@ Jalons 2 : fevrier à mars :
     adresse 16 bits 
     support de lecture/ecriture synchrone
 
+
+
+
+
 4-unité de chargement :
     fonctionnalité :
         recuperer l'instruction et le stocker dans IR
+
+
+
+Test : 
+    Pour la partie mémoire , la mémoire  est capable de fournir en sortie le donnée d'une memoire à l'adresse donée en entréee et la memoire est capable d'ecrire une donnée fourni en entrée et l'écrire à l'adresse indiquée. 
+
 
 
 
@@ -59,7 +80,7 @@ jalons 3 : mars à avril
 
 5- Unité de decodage 
     fonctionnalité : distinguer le type d'instruction 
-7- Interface Entree et sortie ( ecran & clavier)
+7- Interface Entree et sortie ( ecran & clavier)  ( !!!! ne peut pas implementer sans materiel)
     support d'insctruction IN & OUT
 
 

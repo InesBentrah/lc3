@@ -95,7 +95,15 @@
             \end{figure}
                 
     \section{Travail effectué}
-    	Nous avons implémentées un circuit capable de gérer les différents états et générer les bons signaux en fonctions des instructions fournis. En effet , le circuit alterne entre les états {\bfseries Fetch} et {\bfseries Execute}.
+    Nous avons implémenté un circuit en utilisant nMigen et la puissance de Python, capable de manipuler des instructions 
+    arithmétiques (ADD, NOT, AND). Le traitement d'une instruction repose sur la capacité du circuit à gérer 
+    les différentes phases d'exécution, notamment Fetch et Execute.
+
+
+    À chaque étape, les sous-circuits correspondants doivent d'abord décoder l'instruction, 
+    représentée en code binaire, puis générer les signaux appropriés pour activer les circuits responsables de son exécution. 
+    Une fois l'instruction traitée, la valeur calculée est récupérée et enregistrée, garantissant ainsi un fonctionnement 
+    optimal du système.
 
         \paragraph{Les classes présentes :}
             \begin{itemize}
