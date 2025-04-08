@@ -138,17 +138,19 @@ class MainModule(Elaboratable):
         return m
 
 if __name__ == "__main__":  # correspond
-    instructions1 = [0xe20a, # LEA R1, str
-                    0x1060, #ADD R0, R1, 0
-                    0X6400, #LDR R2, R0, 0
-                    0x0403, #BRz endw
-                    0x1021, #ADD R0, R0, 1
-                    0x6400, #LDR R2, R0, 0
-                    0x0bfd, #BRnp loop
-                    0x927f, #NOT R1, R1
-                    0X1261, #ADD R1, R1, 1
-                    0x1001, #ADD R0, R0, R1
-                    0X0fff, #BR finish
+    
+    #fonction pour calculer la longueur d'une chaine de caractère 
+    instructions1 = [0xe20a, # LEA R1, str : R1<-PC+10
+                    0x1060, #ADD R0, R1, 0 : R0<-R1+0
+                    0X6400, #LDR R2, R0, 0 : R2<-mem[R0+0]
+                    0x0403, #BRz endw  : si negatif alors saute jusqu'à label endw
+                    0x1021, #ADD R0, R0, 1 : R0<-R0+1
+                    0x6400, #LDR R2, R0, 0 : R2<- mem[R0+0]
+                    0x0bfd, #BRnp loop   : si negatif ou positif alors on continue la boucle
+                    0x927f, #NOT R1, R1 
+                    0X1261, #ADD R1, R1, 1 
+                    0x1001, #ADD R0, R0, R1 : R0<-R0-R1
+                    0X0fff, #BR finish 
                     0X0041,# str:    .STRINGZ "Akdhkhdkhdhk"
                     0x006b,
                     0x0064,
@@ -163,15 +165,16 @@ if __name__ == "__main__":  # correspond
                     0x006b,
                     0X0000  ] 
     
-    instructions2=[0x2008, #LD R0,string
-                   0X200f, #LD R0,nbr1
-                   0x200f, #LD R0,nbr2
-                   0x200f, #LD R0,nbr3
-                   0x300c, #ST R0,nbr1
-                   0x1262, #ADD R1,R1,2
-                   0x320b,#ST R1,nbr2
-                   0x14a3, #ADD R2,R2,3
-                   0x340a, #ST R2,nbr3
+    #test pour instruction LD et ST
+    instructions2=[0x2008, #LD R0,8  : R0<-mem[PC+8]
+                   0X200f, #LD R0,nbr1 : R0<-mem[PC+15]
+                   0x200f, #LD R0,nbr2 : R0<-mem[PC+15]
+                   0x200f, #LD R0,nbr3  : R0<-mem[PC+15]
+                   0x300c, #ST R0,nbr1 : mem[PC+12]<-R0
+                   0x1262, #ADD R1,R1,2 : R1 <-R1+2
+                   0x320b,#ST R1,nbr2 : mem[PC+11]<-R1
+                   0x14a3, #ADD R2,R2,3 : R2<-R2+3
+                   0x340a, #ST R2,nbr3 : mem[PC+10]<-R2
                    0x0061, #string:   .STRINGZ "abcdefg"
                    0x0062,
                    0x0063,
@@ -184,17 +187,19 @@ if __name__ == "__main__":  # correspond
                    0x0014, #nbr2 : .FILL 20
                    0x0061, #nbr3 : .STRINGZ "a"
                    0x0000]
-    instructions3=[0x2203, #Charger une base d'adresse dans R1
-                   0x2403, #Charger une valeur dans R2
-                   0x7442,  # Stocker R2 à l'adresse (BaseR + 2)
-                   0x6642, #Charger la valeur stockée dans R3 pour vérifier
+    
+    instructions3=[0x2203, #LDR R1,R0,3 :R1 <-mem[R0+3]
+                   0x2403, #LD R2,3  : R2 <-mem[PC+3]
+                   0x7442,  # STR R2,R1,2 :  mem[R1+2]<-R2
+                   0x6642, ## LDR R3,R1,2 : R3<-mem[R1+2]
                    0x000a, #Adresse de base
                    0x1234 ] #Valeur à stocker
 	                                                  
                                                    
-    instructions4=[0xa200, #Charger la valeur stockée à l'adresse pointée par PTR
+    """instructions4=[0xa200, #LDI,
                    0x0002, #L'adresse de la donnée est stockée ici
                    0xabcd]  #La valeur à charger est ici
+    """
     dut = MainModule(instructions4)
     sim = Simulator(dut)
 
@@ -212,5 +217,5 @@ if __name__ == "__main__":  # correspond
     sim.add_sync_process(proc)
 
     # Sauvegarder la simulation dans un fichier VCD
-    with sim.write_vcd("tests/testMain.vcd"):
+    with sim.write_vcd("tests/testMain4.vcd"):
         sim.run()
