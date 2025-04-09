@@ -37,3 +37,22 @@ Fait :
 [ ] ajouter critères de réussite (tests, benchmarks, ...)
 
 ... et continuer selon jalons (qu'il faut découper plus précisément)
+
+## 9/4/25
+
+Fait :
+
+- ~2/3 des instructions de LC3 déjà implémentées
+
+À faire :
+
+[ ] finir les autres instructions
+[ ] finir l'implémentation de l'assembleur en python (-> pourvoir lire de l'assembleur et l'exécuter dans le simulateur, mais aussi lire code binaire déjà assemblé)
+[ ] tests
+[ ] visualisation (penser à la soutenance)
+
+Bonus :
+[ ] pipelines et autres optimisation
+[ ] interruptions ?
+
+
