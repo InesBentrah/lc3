@@ -181,12 +181,18 @@ if __name__ == "__main__":  # correspond
     def proc():
         for i in range(100):  # On exécute 10 cycles pour voir l'évolution du PC
             #print(f"Cycle : regIR = {yield dut.regIR}") 
-            print(f"PC: {(yield dut.regPC.PC)}, Fetch: {(yield dut.biclock.fetch)}, Execute: {(yield dut.biclock.execute)}")
+            #print(f"PC: {(yield dut.regPC.PC)}, Fetch: {(yield dut.biclock.fetch)}, Execute: {(yield dut.biclock.execute)}")
+            print(f"Cycle {i}:")
+            for j, reg in enumerate(dut.registres.regR):  # On itere sur les registres
+                reg_val = yield reg  # Valeur du registre
+                print(f"R{j}: {hex(reg_val)}") 
+
+            # print(f"PC: {(yield dut.regPC.PC)}, Fetch: {(yield dut.biclock.fetch)}, Execute: {(yield dut.biclock.execute)}")
             yield Tick()
 
     # Ajouter le processus à la simulation
     sim.add_sync_process(proc)
 
     # Sauvegarder la simulation dans un fichier VCD
-    with sim.write_vcd("tests/testMain4.vcd"):
+    with sim.write_vcd("tests/testMain1.vcd"):
         sim.run()
