@@ -6,7 +6,7 @@ from nmigen.back.pysim import *
 '''
 
 class WriteVal(Elaboratable) : 
-    def __init__(self) :
+    def __init__(self, IR) :
         '''
             Constructeur de WriteVal.
 
@@ -18,7 +18,7 @@ class WriteVal(Elaboratable) :
             RegIn : Signal sur 16 bits qui contiendra le résultat de l'opération à placer directement dans le registre associé
         '''
         self.load=Signal()
-        self.IR=Signal(unsigned(16))
+        self.IR=IR
         self.ALUrest=Signal(unsigned(16))
         self.MemOut=Signal(unsigned(16))
         self.PC=Signal(unsigned(16))

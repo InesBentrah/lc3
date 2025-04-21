@@ -14,9 +14,9 @@ class nzp(Elaboratable) :
     nzp : Signal sur 3 bits contenant les drapeaux évalués
     condition : Signal qui indiquera si au moins un flag est vrai
     '''
-    def __init__(self) : 
+    def __init__(self, IR) : 
         self.res = Signal(unsigned(16))
-        self.IR = Signal(unsigned(16))
+        self.IR = IR
         self.nzp = Signal(unsigned(3))
         self.writeReg=Signal()
         self.condition = Signal()
