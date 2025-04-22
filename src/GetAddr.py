@@ -14,9 +14,9 @@ class GetAddr(Elaboratable) :
         fetch : Signal precisant si l'on a avait une instruction de déchargement (donc utilisation de BaseR)
         addr : Signal sur 16 bits qui contiendra l'adresse calculée
     '''
-    def __init__(self) : 
-        self.IR = Signal(unsigned(16))
-        self.PC = Signal(unsigned(16))
+    def __init__(self, IR, PC) : 
+        self.IR = IR
+        self.PC = PC
         self.BaseR = Signal(unsigned(16))
         self.fetch = Signal()
         self.addr = Signal(unsigned(16))

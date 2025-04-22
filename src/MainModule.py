@@ -10,36 +10,30 @@ from GetAddr import GetAddr
 from ALU import Alu
 from registres import Registres
 from writeVal import WriteVal
-
 from RegPC import RegPC
-
 
 class MainModule(Elaboratable):
     def __init__(self,data):
         
         self.regIR=Signal(unsigned(16))
-        
         # Signal pour arrêter le programme
         self.STOP = Signal(reset=0)
         
-        self.decodeIR=DecodeIR()
+        self.decodeIR=DecodeIR(self.regIR)
         self.biclock=BiClock()
         self.ramctrl=RamCtrl()
         self.ram=Ram(data)
-        
-        self.alu=Alu()
+        self.alu=Alu(self.regIR)
         self.registres=Registres()
         self.writeReg=Signal()
-        self.writeVal=WriteVal()
+        self.writeVal=WriteVal(self.regIR)
         self.regPC=RegPC()
-
-        self.nzp = nzp()
-        self.GetAddr = GetAddr()
+        self.nzp = nzp(self.regIR)
+        self.GetAddr = GetAddr(self.regIR, self.regPC.PC)
 
     def elaborate(self, platform):
         m = Module()
-        
-        
+         
         sync = ClockDomain("sync", clk_edge="neg")
         m.domains += sync
         
@@ -52,14 +46,12 @@ class MainModule(Elaboratable):
         m.submodules.registres=registres=self.registres
         m.submodules.writeval=writeval=self.writeVal
         m.submodules.regPC=regPC=self.regPC
-
         m.submodules.nzp = nzp = self.nzp
         m.submodules.GetAddr = GetAddr = self.GetAddr
         
-        # connecter  ramctrl avec biclock
+        # connecter ramctrl avec biclock
         m.d.comb+=ramctrl.fetch.eq(biclock.fetch)
         m.d.comb+=ramctrl.exec.eq(biclock.execute)
-        
         m.d.comb+=ramctrl.load.eq(decode.load)
         m.d.comb+=ramctrl.store.eq(decode.store)
         
@@ -68,47 +60,32 @@ class MainModule(Elaboratable):
         m.d.comb+=ram.save.eq(ramctrl.memstore)
         m.d.comb+=ram.r_adr.eq(GetAddr.addr)
         m.d.comb+=ram.w_adr.eq(GetAddr.addr)
-        m.d.comb+=ram.data_w.eq(registres.memoutdr_sr)
-        
+        m.d.comb+=ram.data_w.eq(registres.memoutdr_sr) 
         
         #indiquer quand on a besoin ecrire dans une registre parmi R0 .. R7
         m.d.comb+=self.writeReg.eq(biclock.execute & decode.writeReg)
         
-        
-            
         #Registre pour enregistrer l'instruction en cours 
         regIRClock=ClockDomain(name="fetch",clk_edge="neg")
-        
         m.domains+=regIRClock
-        
         m.d.comb+=ClockSignal("fetch").eq(biclock.fetch)
         m.d.fetch+=self.regIR.eq(self.ram.dat_r)
         
         
-        #connecter les decodeIR avec les autres modules 
-        
-        m.d.comb+=decode.instr.eq(self.regIR)
-        
-        
-       
+        #connecter les decodeIR avec les autres modules                
         m.d.comb+=registres.sr2.eq(self.regIR[0:3])
-        m.d.comb+=registres.sr1.eq(self.regIR[6:9])
-        m.d.comb+=registres.dr_sr.eq(self.regIR[9:12])
+        m.d.comb+=registres.sr1.eq(decode.Dreg)
+        m.d.comb+=registres.dr_sr.eq(decode.Sreg)
         
         # connecter les alu avec les entree demandée 
-        
-        m.d.comb+=alu.IR.eq(self.regIR)
-        
+                
         m.d.comb+=alu.sr1.eq(registres.memoutsr1)
         m.d.comb+=alu.sr2.eq(registres.memoutsr2)
         
         m.d.comb+=writeval.ALUrest.eq(alu.res)
-        m.d.comb+=writeval.IR.eq(self.regIR)
         m.d.comb+=writeval.load.eq(ramctrl.load)
         m.d.comb+=writeval.MemOut.eq(ram.dat_r)
         m.d.comb+=writeval.PC.eq(regPC.PC)
-        
-        
         
         #connecter les registre avec writeVal pour faire une ecriture  
         # donnée fourni par writeval dans une registre
@@ -121,19 +98,13 @@ class MainModule(Elaboratable):
         m.d.comb+=regPC.IR.eq(self.regIR)
         m.d.comb+=regPC.JumpInstr.eq(self.decodeIR.jump)
         m.d.comb+=regPC.sr1.eq(registres.memoutsr1)
-        m.d.comb+=regPC.condition.eq(nzp.condition)
-        
+        m.d.comb+=regPC.condition.eq(nzp.condition)   
 
         m.d.comb+=nzp.res.eq(writeval.RegIn)
-        m.d.comb+=nzp.IR.eq(self.regIR)
         m.d.comb+=nzp.writeReg.eq(self.writeReg)
         
-        m.d.comb+=GetAddr.IR.eq(self.regIR)
-        m.d.comb+=GetAddr.PC.eq(regPC.PC)
         m.d.comb+=GetAddr.BaseR.eq(registres.memoutsr1)
         m.d.comb+=GetAddr.fetch.eq(biclock.fetch)
-        
-        
 
         return m
 
@@ -200,7 +171,7 @@ if __name__ == "__main__":  # correspond
                    0x0002, #L'adresse de la donnée est stockée ici
                    0xabcd]  #La valeur à charger est ici
     """
-    dut = MainModule(instructions4)
+    dut = MainModule(instructions1)
     sim = Simulator(dut)
 
     # Ajouter un signal d'horloge pour la simulation

@@ -7,7 +7,7 @@ from nmigen.back.pysim import Simulator, Tick
 '''
 
 class DecodeIR(Elaboratable):
-    def __init__(self):
+    def __init__(self, IR):
         '''
             Constructeur de DecodeIR.
             instr : Signal de 16 Bbits qui contiendra l'instruction
@@ -22,7 +22,7 @@ class DecodeIR(Elaboratable):
             jump : Signal qui permettra de signaler une instruction de saut
             writeReg : Signal qui permettra de signaler une instrction qui écrira dans un registre
         '''
-        self.instr = Signal(unsigned(16))
+        self.instr = IR
         self.opcode = Signal(unsigned(4))
         self.Sreg = Signal(unsigned(3))
         self.Dreg = Signal(unsigned(3))
