@@ -91,7 +91,7 @@ class Registres(Elaboratable) :
         m.d.r4+=self.regR[4].eq(self.dataIn)
         m.d.r5+=self.regR[5].eq(self.dataIn)
         m.d.r6+=self.regR[6].eq(self.dataIn)
-        m.d.r6+=self.regR[7].eq(self.dataIn)
+        m.d.r7+=self.regR[7].eq(self.dataIn)
         
         #PARTIE LECTURE
         
@@ -114,10 +114,5 @@ class Registres(Elaboratable) :
                 Mux(self.dr_sr[1],Mux(self.dr_sr[0],self.regR[7],self.regR[6]),Mux(self.dr_sr[0],self.regR[5],self.regR[4]) ) ,
                 Mux(self.dr_sr[1],Mux(self.dr_sr[0],self.regR[3],self.regR[2]),Mux(self.dr_sr[0],self.regR[1],self.regR[0]))
             ))
-            
-            
-        
-
-        
 
         return m

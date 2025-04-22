@@ -27,7 +27,7 @@ class MainModule(Elaboratable):
         self.registres=Registres()
         self.writeReg=Signal()
         self.writeVal=WriteVal(self.regIR)
-        self.regPC=RegPC()
+        self.regPC=RegPC(self.regIR, self.registres.regR[7])
         self.nzp = nzp(self.regIR)
         self.GetAddr = GetAddr(self.regIR, self.regPC.PC)
 
@@ -54,7 +54,6 @@ class MainModule(Elaboratable):
         m.d.comb+=ramctrl.exec.eq(biclock.execute)
         m.d.comb+=ramctrl.load.eq(decode.load)
         m.d.comb+=ramctrl.store.eq(decode.store)
-        
         
         m.d.comb+=ram.load.eq(ramctrl.memload)
         m.d.comb+=ram.save.eq(ramctrl.memstore)
@@ -95,7 +94,6 @@ class MainModule(Elaboratable):
         
         #connecter regPC avec le circuit biclock , registres , decodeIR , NZP, et RAM
         m.d.comb+=regPC.Exec.eq(biclock.execute)
-        m.d.comb+=regPC.IR.eq(self.regIR)
         m.d.comb+=regPC.JumpInstr.eq(self.decodeIR.jump)
         m.d.comb+=regPC.sr1.eq(registres.memoutsr1)
         m.d.comb+=regPC.condition.eq(nzp.condition)   
