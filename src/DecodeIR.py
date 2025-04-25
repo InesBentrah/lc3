@@ -21,6 +21,7 @@ class DecodeIR(Elaboratable):
             alu : Signal qui permettra de signaler une instruction arithmétique
             jump : Signal qui permettra de signaler une instruction de saut
             writeReg : Signal qui permettra de signaler une instrction qui écrira dans un registre
+            STI_LDI : Signal qui permettra de signaler une instruction qui utilise une adressage indirecte
         '''
         self.instr = IR
         self.opcode = Signal(unsigned(4))
@@ -28,11 +29,14 @@ class DecodeIR(Elaboratable):
         self.Dreg = Signal(unsigned(3))
         self.immediat = Signal(unsigned(6))
         
+        
         self.load=Signal()
         self.store=Signal()
         self.alu=Signal()
         self.jump=Signal()
         self.writeReg=Signal()
+        self.STI_LDI=Signal()
+        self.HALT=Signal()
 
     def elaborate(self, platform) :
         '''
@@ -54,7 +58,10 @@ class DecodeIR(Elaboratable):
         instruction.d.comb +=self.jump.eq(~(self.instr[13] | self.instr[12]))
         instruction.d.comb +=self.writeReg.eq(self.alu | self.load | (self.jump & ~self.instr[15] & self.instr[14]))
         
-
+        instruction.d.comb+=self.STI_LDI.eq( (self.load | self.store) & (self.instr[15] & ~(self.instr[14])))
+        instruction.d.comb+=self.HALT.eq(self.instr == 0xF025)
+        
+        
         return instruction
     
     

@@ -2,7 +2,7 @@ from nmigen import *
 from nmigen.back.pysim import *
 
 from DecodeIR import DecodeIR
-from BiClock import BiClock
+from TriClock import TriClock
 from RamCtrl import RamCtrl
 from nzp import nzp
 from Ram import Ram
@@ -20,7 +20,7 @@ class MainModule(Elaboratable):
         self.STOP = Signal(reset=0)
         
         self.decodeIR=DecodeIR(self.regIR)
-        self.biclock=BiClock()
+        self.triclock=TriClock()
         self.ramctrl=RamCtrl()
         self.ram=Ram(data)
         self.alu=Alu(self.regIR)
@@ -33,13 +33,10 @@ class MainModule(Elaboratable):
 
     def elaborate(self, platform):
         m = Module()
-         
-        sync = ClockDomain("sync", clk_edge="neg")
-        m.domains += sync
         
         #declarer tous les sous circuits
         m.submodules.decode=decode=self.decodeIR
-        m.submodules.biclock=biclock=self.biclock
+        m.submodules.triclock=triclock=self.triclock
         m.submodules.ramctrl=ramctrl=self.ramctrl
         m.submodules.ram=ram=self.ram
         m.submodules.alu=alu=self.alu
@@ -49,25 +46,30 @@ class MainModule(Elaboratable):
         m.submodules.nzp = nzp = self.nzp
         m.submodules.GetAddr = GetAddr = self.GetAddr
         
-        # connecter ramctrl avec biclock
-        m.d.comb+=ramctrl.fetch.eq(biclock.fetch)
-        m.d.comb+=ramctrl.exec.eq(biclock.execute)
+        
+        
+        # connecter ramctrl avec triclock
+        m.d.comb+=ramctrl.fetch.eq(triclock.fetch)
+        m.d.comb+=ramctrl.exec.eq(triclock.execute)
         m.d.comb+=ramctrl.load.eq(decode.load)
         m.d.comb+=ramctrl.store.eq(decode.store)
+        m.d.comb+=ramctrl.AGEX.eq(triclock.AGEX)
+        m.d.comb+=ramctrl.STI_LDI.eq(decode.STI_LDI)
         
         m.d.comb+=ram.load.eq(ramctrl.memload)
         m.d.comb+=ram.save.eq(ramctrl.memstore)
         m.d.comb+=ram.r_adr.eq(GetAddr.addr)
         m.d.comb+=ram.w_adr.eq(GetAddr.addr)
         m.d.comb+=ram.data_w.eq(registres.memoutdr_sr) 
+        m.d.comb+=ram.fetch.eq(triclock.fetch)
         
         #indiquer quand on a besoin ecrire dans une registre parmi R0 .. R7
-        m.d.comb+=self.writeReg.eq(biclock.execute & decode.writeReg)
+        m.d.comb+=self.writeReg.eq(triclock.execute & decode.writeReg)
         
         #Registre pour enregistrer l'instruction en cours 
         regIRClock=ClockDomain(name="fetch",clk_edge="neg")
         m.domains+=regIRClock
-        m.d.comb+=ClockSignal("fetch").eq(biclock.fetch)
+        m.d.comb+=ClockSignal("fetch").eq(triclock.fetch)
         m.d.fetch+=self.regIR.eq(self.ram.dat_r)
         
         
@@ -92,8 +94,8 @@ class MainModule(Elaboratable):
         m.d.comb+=registres.writeReg.eq(self.writeReg )
         
         
-        #connecter regPC avec le circuit biclock , registres , decodeIR , NZP, et RAM
-        m.d.comb+=regPC.Exec.eq(biclock.execute)
+        #connecter regPC avec le circuit triclock , registres , decodeIR , NZP, et RAM
+        m.d.comb+=regPC.Exec.eq(triclock.execute)
         m.d.comb+=regPC.JumpInstr.eq(self.decodeIR.jump)
         m.d.comb+=regPC.sr1.eq(registres.memoutsr1)
         m.d.comb+=regPC.condition.eq(nzp.condition)   
@@ -102,7 +104,13 @@ class MainModule(Elaboratable):
         m.d.comb+=nzp.writeReg.eq(self.writeReg)
         
         m.d.comb+=GetAddr.BaseR.eq(registres.memoutsr1)
-        m.d.comb+=GetAddr.fetch.eq(biclock.fetch)
+        m.d.comb+=GetAddr.fetch.eq(triclock.fetch)
+        m.d.comb+=GetAddr.STI_LDI.eq(self.decodeIR.STI_LDI)
+        m.d.comb+=GetAddr.memout.eq(self.ram.dat_r)
+        m.d.comb+=GetAddr.AGEX.eq(self.triclock.AGEX)
+        
+    
+        
 
         return m
 
@@ -157,19 +165,19 @@ if __name__ == "__main__":  # correspond
                    0x0061, #nbr3 : .STRINGZ "a"
                    0x0000]
     
-    instructions3=[0x2203, #LDR R1,R0,3 :R1 <-mem[R0+3]
-                   0x2403, #LD R2,3  : R2 <-mem[PC+3]
+    instructions3=[0x2203, #LD R2,3  : R2 <-mem[PC+3]
+                   0x2403, #LDR R1,R0,3 :R1 <-mem[R0+3]
                    0x7442,  # STR R2,R1,2 :  mem[R1+2]<-R2
                    0x6642, ## LDR R3,R1,2 : R3<-mem[R1+2]
                    0x000a, #Adresse de base
                    0x1234 ] #Valeur à stocker
 	                                                  
                                                    
-    """instructions4=[0xa200, #LDI,
+    instructions4=[0xa200, #LDI R0,0       R0<-mem[mem[PC+0]]
                    0x0002, #L'adresse de la donnée est stockée ici
                    0xabcd]  #La valeur à charger est ici
-    """
-    dut = MainModule(instructions1)
+    
+    dut = MainModule(instructions4)
     sim = Simulator(dut)
 
     # Ajouter un signal d'horloge pour la simulation
