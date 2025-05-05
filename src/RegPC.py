@@ -22,44 +22,23 @@ class RegPC(Elaboratable):
         m.domains += clk_exec
         m.d.comb += ClockSignal("execute").eq(self.Exec)
 
-        cond_jsrr =  self.IR[14] & ~self.IR[15] & ~self.IR[11]
-        cond_jsr  =  self.IR[14] & ~self.IR[15] & self.IR[11]
-        is_jmp    =  self.IR[15] & self.IR[14] & ~cond_jsr
-        is_ret    =  self.IR[15] & self.IR[14] & self.IR[8] & self.IR[7] & self.IR[6]
-        is_br     = ~self.IR[15] & ~self.IR[14] & ~self.IR[13] & ~self.IR[12]
+        with m.If(self.JumpInstr &  (  self.IR[15] | self.IR[14]  | self.condition )  ):
+            
+            #JMP, RET ou JSRR utiliser PC <-BaseR
+            with m.If(  self.IR[14]   &  ~(self.IR[11]) ):
+                m.d.execute+=self.PC.eq(self.sr1) # JMP et RET
+            
+            #JSR off 11 : PC <- PC+offset11
+            with m.Elif( self.IR[14] & self.IR[11]  ):
+                offset11 = Signal(signed(16))
+                m.d.comb += offset11.eq(self.IR[0:11].as_signed())
+                m.d.execute += self.PC.eq(self.PC + 1 + offset11)    
 
-        # PC+1 combinatoire
-        m.d.comb += self.regR7.eq(self.PC + 1)
-
-        # write_reg7 (JSR / JSRR)
-        m.d.comb += self.write_reg7.eq(self.Exec & self.JumpInstr & (cond_jsrr | cond_jsr))
-
-        with m.If(self.Exec & self.JumpInstr):
-            # RET
-            with m.If(is_ret):
-                m.d.comb += self.next_PC.eq(self.regR7)
-            # JMP
-            with m.Elif(is_jmp):
-                m.d.comb += self.next_PC.eq(self.sr1)
-            # JSRR
-            with m.Elif(cond_jsrr):
-                m.d.comb += self.next_PC.eq(self.sr1)
-            # JSR
-            with m.Elif(cond_jsr):
-                m.d.comb += self.next_PC.eq(self.PC + 1 + self.IR[0:11].as_signed())
-            # BR
-            with m.Elif(is_br & ((self.IR[9:12] & ~self.nzp) == 0)):
-                m.d.comb += self.next_PC.eq(self.PC + 1 + self.IR[0:9].as_signed())
+            #BR off 9 : PC <- PC+offset9
             with m.Else():
-                m.d.comb += self.next_PC.eq(self.PC + 1)
-
-        # pas de saut mais Execute => PC+1
-        with m.Elif(self.Exec):
-            m.d.comb += self.next_PC.eq(self.PC + 1)
-        # sinon PC reste
+                m.d.execute+=self.PC.eq(self.PC+1 +(self.IR[0:9].as_signed()) ) 
         with m.Else():
-            m.d.comb += self.next_PC.eq(self.PC)
+            m.d.execute+=self.PC.eq(self.PC +1)
 
-        m.d.sync += self.PC.eq(self.next_PC)
 
         return m

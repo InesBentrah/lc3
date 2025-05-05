@@ -5,7 +5,7 @@ echo "Lancement des tests unitaires..."
 
 # Lancer les tests dans le répertoire testUnitaire
 python3 src/testUnitaire/TestLDI.py
-python3 srctestUnitaire/TestLD.py
+python3 src/testUnitaire/TestLD.py
 python3 src/testUnitaire/TestLDR.py
 python3 src/testUnitaire/TestSTI.py
 python3 src/testUnitaire/TestST.py

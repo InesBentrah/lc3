@@ -94,4 +94,5 @@ class Registres(Elaboratable) :
                 Mux(self.dr_sr[1],Mux(self.dr_sr[0],self.regR[3],self.regR[2]),Mux(self.dr_sr[0],self.regR[1],self.regR[0]))
             ))
 
+
         return m

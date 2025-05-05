@@ -75,7 +75,7 @@ class MainModule(Elaboratable):
         
         
         m.d.comb+=registres.sr2.eq(self.regIR[0:3])
-        m.d.comb+=registres.sr1.eq(self.regIR[9:12])
+        m.d.comb+=registres.sr1.eq(self.regIR[6:9])
         m.d.comb+=registres.dr_sr.eq(
             Mux(regPC.write_reg7, Const(7, 3), self.regIR[9:12])
         )
@@ -179,8 +179,7 @@ if __name__ == "__main__":  # correspond
                    0x1234 ] #Valeur à stocker
     
     instructions4=[0x1263, 0x1261, 0x4802, 0x1023, 0xf025, 0x1241, 0xc1c0]
-	                                                  
-                                                   
+
     instructions4=[0xa200, #LDI R0,0       R0<-mem[mem[PC+0]]
                    0x0002, #L'adresse de la donnée est stockée ici
                    0xabcd]  #La valeur à charger est ici

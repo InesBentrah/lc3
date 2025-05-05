@@ -35,7 +35,8 @@ class TestLDR(unittest.TestCase):
             print("test_LDR_SIMPLE [OK]")
 
         sim.add_sync_process(process)
-        sim.run()
+        with sim.write_vcd("testLDR.vcd"):
+            sim.run()
         
     
     
