@@ -1,0 +1,5 @@
+yin@yin-NBD-WXX9:~/projets2024/projet-de-programmation/src$ python3  testUnitaire/TestSTI.py
+testUnitaire/TestSTI.py:3: DeprecationWarning: instead of nmigen.back.pysim.*, use nmigen.sim.*
+  from nmigen.back.pysim import Simulator, Delay
+/home/yin/projets2024/projet-de-programmation/src/../src/registres.py:33: DriverConflict: Signal '(sig $signal)' is driven from multiple fragments: top.regPC, top.registres; hierarchy will be flattened
+  self.regR = [ Signal(16) for _ in range(8) ] # Registres R0 à R7

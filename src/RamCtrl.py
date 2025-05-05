@@ -23,6 +23,8 @@ class RamCtrl(Elaboratable):
     
         self.memload=Signal()
         self.memstore=Signal()
+        self.STI_LDI=Signal()
+        self.AGEX=Signal()
     
     def elaborate(self, platform):
         '''
@@ -31,7 +33,7 @@ class RamCtrl(Elaboratable):
         m=Module()
     
         # Initialisation des variables memload et memstore
-        m.d.comb+=self.memload.eq(self.fetch | (self.load & self.exec))
+        m.d.comb+=self.memload.eq(self.fetch | ( self.load & self.exec) | (self.STI_LDI&self.AGEX))
         m.d.comb+=self.memstore.eq(self.store & self.exec)
         
         return m
