@@ -1,64 +1,65 @@
 from nmigen import *
-from nmigen.back.pysim import *
 
 class RegPC(Elaboratable):
-    def __init__(self, IR, regR7):
-        self.condition=Signal()
-        self.JumpInstr=Signal()
-        self.Exec=Signal()
-        
-        self.sr1=Signal(unsigned(16))
-        self.IR=IR
-        self.PC=Signal(unsigned(16))
-        self.regR7 = regR7
-    
-    def elaborate(self,platform):
-        
-        m=Module()
-        
-        clock=ClockDomain(name="execute",clk_edge="neg")
-        
-        m.domains+=clock
-        
-        m.d.comb+=ClockSignal("execute").eq(self.Exec)
-        
-        ret_addr = Signal(16)
-        m.d.comb += ret_addr.eq(self.PC + 1)
+    def __init__(self, IR, nzp):
+        self.condition   = Signal()      # NZP
+        self.nzp = nzp
+        self.JumpInstr   = Signal()      # saut
+        self.Exec        = Signal()      # phase Execute
 
-        with m.If(self.JumpInstr &  (  self.IR[15] | self.IR[14]  | self.condition )  ):
-            
-            #JMP, RET ou JSRR utiliser PC <-BaseR
-            with m.If(  self.IR[14]   &  ~(self.IR[11]) ):
-                with m.If(self.IR[15]) :
-                    m.d.execute += self.regR7.eq(ret_addr) # JSRR
-                m.d.execute+=self.PC.eq(self.sr1) # JMP et RET
-            
-            #JSR off 11 : PC <- PC+offset11
-            with m.Elif( self.IR[14] & self.IR[11]  ):
-                # sauvegarde PC+1 dans R7
-                m.d.execute += self.regR7.eq(ret_addr)
-                # signe étendu sur 11 bits
-                offset11 = Signal(signed(11))
-                m.d.comb += offset11.eq(self.IR[0:11].as_signed())
-                m.d.execute += self.PC.eq(self.PC + 1 + offset11)    
+        self.sr1         = Signal(16)    # BaseR
+        self.IR          = IR            # instruction courante
+        self.PC          = Signal(16)
 
-            #BR off 9 : PC <- PC+offset9
+        self.regR7       = Signal(16)    # PC+1 pour R7
+        self.write_reg7  = Signal()      # écriture R7
+        self.next_PC     = Signal(16)    # PC suivant
+
+    def elaborate(self, platform):
+        m = Module()
+
+        clk_exec = ClockDomain("execute", clk_edge="neg")
+        m.domains += clk_exec
+        m.d.comb += ClockSignal("execute").eq(self.Exec)
+
+        cond_jsrr =  self.IR[14] & ~self.IR[15] & ~self.IR[11]
+        cond_jsr  =  self.IR[14] & ~self.IR[15] & self.IR[11]
+        is_jmp    =  self.IR[15] & self.IR[14] & ~cond_jsr
+        is_ret    =  self.IR[15] & self.IR[14] & self.IR[8] & self.IR[7] & self.IR[6]
+        is_br     = ~self.IR[15] & ~self.IR[14] & ~self.IR[13] & ~self.IR[12]
+
+        # PC+1 combinatoire
+        m.d.comb += self.regR7.eq(self.PC + 1)
+
+        # write_reg7 (JSR / JSRR)
+        m.d.comb += self.write_reg7.eq(self.Exec & self.JumpInstr & (cond_jsrr | cond_jsr))
+
+        with m.If(self.Exec & self.JumpInstr):
+            # RET
+            with m.If(is_ret):
+                m.d.comb += self.next_PC.eq(self.regR7)
+            # JMP
+            with m.Elif(is_jmp):
+                m.d.comb += self.next_PC.eq(self.sr1)
+            # JSRR
+            with m.Elif(cond_jsrr):
+                m.d.comb += self.next_PC.eq(self.sr1)
+            # JSR
+            with m.Elif(cond_jsr):
+                m.d.comb += self.next_PC.eq(self.PC + 1 + self.IR[0:11].as_signed())
+            # BR
+            with m.Elif(is_br & ((self.IR[9:12] & ~self.nzp) == 0)):
+                m.d.comb += self.next_PC.eq(self.PC + 1 + self.IR[0:9].as_signed())
             with m.Else():
-                m.d.execute+=self.PC.eq(self.PC+1 +(self.IR[0:9].as_signed()) ) 
-                
-            
-            
-        with m.Else():
-            m.d.execute+=self.PC.eq(self.PC +1)
-        
-        return m
-    
+                m.d.comb += self.next_PC.eq(self.PC + 1)
 
-            
-            
-        
-        
-        
-        
-        
-    
+        # pas de saut mais Execute => PC+1
+        with m.Elif(self.Exec):
+            m.d.comb += self.next_PC.eq(self.PC + 1)
+        # sinon PC reste
+        with m.Else():
+            m.d.comb += self.next_PC.eq(self.PC)
+
+        m.d.sync += self.PC.eq(self.next_PC)
+
+        return m

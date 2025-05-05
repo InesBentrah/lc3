@@ -48,41 +48,20 @@ class Registres(Elaboratable) :
         m = Module()
         
         #PARTIE ECRITURE DANS UN REGISTRE
-        
-        r0=ClockDomain("r0",clk_edge="neg")
-        r1=ClockDomain("r1",clk_edge="neg")
-        r2=ClockDomain("r2",clk_edge="neg")
-        r3=ClockDomain("r3",clk_edge="neg")
-        r4=ClockDomain("r4",clk_edge="neg")
-        r5=ClockDomain("r5",clk_edge="neg")
-        r6=ClockDomain("r6",clk_edge="neg")
-        r7=ClockDomain("r7",clk_edge="neg")
-        m.domains+=r0
-        m.domains+=r1
-        m.domains+=r2
-        m.domains+=r3
-        m.domains+=r4
-        m.domains+=r5
-        m.domains+=r6
-        m.domains+=r7
-        
-        
-        
+
+        for i in range(8) :
+            m.domains += ClockDomain(f"r{i}", clk_edge="neg")
+            
         decoder=Decoder(8)
         m.submodules.decoder=decoder
         m.d.comb+=decoder.n.eq(~self.writeReg)
         m.d.comb+=decoder.i.eq(self.dr_sr)
             
-        m.d.comb+=ClockSignal("r0").eq(self.writeReg&decoder.o[0])
-        m.d.comb+=ClockSignal("r1").eq(decoder.o[1])
-        m.d.comb+=ClockSignal("r2").eq(decoder.o[2])
-        m.d.comb+=ClockSignal("r3").eq(decoder.o[3])
-        m.d.comb+=ClockSignal("r4").eq(decoder.o[4])
-        m.d.comb+=ClockSignal("r5").eq(decoder.o[5])
-        m.d.comb+=ClockSignal("r6").eq(decoder.o[6])
-        m.d.comb+=ClockSignal("r7").eq(decoder.o[7])
-        
-        
+        for j in range(8) :
+            if(i == 0) :
+                m.d.comb += ClockSignal(f"r{j}").eq(self.writeReg&decoder.o[0])
+            else :
+                m.d.comb += ClockSignal(f"r{j}").eq(decoder.o[j])
         
         m.d.r0+=self.regR[0].eq(self.dataIn)
         m.d.r1+=self.regR[1].eq(self.dataIn)

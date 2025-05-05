@@ -37,18 +37,16 @@ class WriteVal(Elaboratable) :
         
         with m.If( (~self.IR[15]) & self.IR[14] & (~self.IR[13]) & (~self.IR[12]) ):
             m.d.comb+=self.RegIn.eq(self.PC +1 )
+        
         with m.Elif(self.IR[15] & self.IR[14] & self.IR[13] & (~self.IR[12])):
-            m.d.comb+=self.RegIn.eq(self.PC + self.IR[0:9].as_signed() +1)
+            m.d.comb+=self.RegIn.eq(self.PC + self.IR[0:11].as_signed() +1)
                 
         with m.Elif(self.load):
             m.d.comb+=self.RegIn.eq(self.MemOut)
             
         with m.Else():
             m.d.comb+=self.RegIn.eq(self.ALUrest)
-            
-            
-            
-        
+  
         
         return m
         
