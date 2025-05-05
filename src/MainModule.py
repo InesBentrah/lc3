@@ -11,6 +11,7 @@ from ALU import Alu
 from registres import Registres
 from writeVal import WriteVal
 from RegPC import RegPC
+import instructionsToBinary
 
 class MainModule(Elaboratable):
     def __init__(self,data):
@@ -27,8 +28,8 @@ class MainModule(Elaboratable):
         self.registres=Registres()
         self.writeReg=Signal()
         self.writeVal=WriteVal(self.regIR)
-        self.regPC=RegPC(self.regIR, self.registres.regR[7])
         self.nzp = nzp(self.regIR)
+        self.regPC=RegPC(self.regIR, self.nzp.nzp)
         self.GetAddr = GetAddr(self.regIR, self.regPC.PC)
 
     def elaborate(self, platform):
@@ -71,10 +72,11 @@ class MainModule(Elaboratable):
         m.d.fetch+=self.regIR.eq(self.ram.dat_r)
         
         
-        #connecter les decodeIR avec les autres modules                
         m.d.comb+=registres.sr2.eq(self.regIR[0:3])
-        m.d.comb+=registres.sr1.eq(decode.Dreg)
-        m.d.comb+=registres.dr_sr.eq(decode.Sreg)
+        m.d.comb+=registres.sr1.eq(self.regIR[9:12])
+        m.d.comb+=registres.dr_sr.eq(
+            Mux(regPC.write_reg7, Const(7, 3), self.regIR[9:12])
+        )
         
         # connecter les alu avec les entree demandée 
                 
@@ -88,8 +90,12 @@ class MainModule(Elaboratable):
         
         #connecter les registre avec writeVal pour faire une ecriture  
         # donnée fourni par writeval dans une registre
-        m.d.comb+=registres.dataIn.eq(writeval.RegIn)
-        m.d.comb+=registres.writeReg.eq(self.writeReg )
+        m.d.comb+=registres.dataIn.eq(
+            Mux(regPC.write_reg7, regPC.regR7, writeval.RegIn)
+        )
+        m.d.comb+=registres.writeReg.eq(
+            Mux(regPC.write_reg7, regPC.regR7, self.writeReg)
+        )
         
         
         #connecter regPC avec le circuit biclock , registres , decodeIR , NZP, et RAM
@@ -120,7 +126,7 @@ if __name__ == "__main__":  # correspond
                     0X1261, #ADD R1, R1, 1 
                     0x1001, #ADD R0, R0, R1 : R0<-R0-R1
                     0X0fff, #BR finish 
-                    0X0041,# str:    .STRINGZ "Akdhkhdkhdhk"
+                    0X0041, # str:    .STRINGZ "Akdhkhdkhdhk"
                     0x006b,
                     0x0064,
                     0X0068,
@@ -163,13 +169,17 @@ if __name__ == "__main__":  # correspond
                    0x6642, ## LDR R3,R1,2 : R3<-mem[R1+2]
                    0x000a, #Adresse de base
                    0x1234 ] #Valeur à stocker
+    
+    instructions4=[0x1263, 0x1261, 0x4802, 0x1023, 0xf025, 0x1241, 0xc1c0]
 	                                                  
                                                    
     """instructions4=[0xa200, #LDI,
                    0x0002, #L'adresse de la donnée est stockée ici
                    0xabcd]  #La valeur à charger est ici
     """
-    dut = MainModule(instructions1)
+    inst, lignes = instructionsToBinary.instructionsToTab("../test.asm")
+
+    dut = MainModule(inst)
     sim = Simulator(dut)
 
     # Ajouter un signal d'horloge pour la simulation
@@ -179,13 +189,21 @@ if __name__ == "__main__":  # correspond
     def proc():
         i = 0
         while True : 
-            input(f"Appuie sur Entrée pour le cycle {i}...")
-            print(f"Cycle {i}:")
-            for j, reg in enumerate(dut.registres.regR):  # On itere sur les registres
-                reg_val = yield reg  # Valeur du registre
-                print(f"R{j}: {hex(reg_val)}") 
+            if i % 2 == 0 : 
+                input(f"Appuie sur Entrée pour le cycle {i}...")
+                PC = yield dut.regPC.PC
+                print(f"PC : {PC} / IR : {lignes[PC]}")
+
+                for j, reg in enumerate(dut.registres.regR):  # On itere sur les registres
+                    reg_val = yield reg  # Valeur du registre
+                    print(f"R{j}: {hex(reg_val)}")
+                print("\n")
+
+                if lignes[PC] == ".END" :
+                    break
             i += 1
             yield Tick()
+            
 
     # Ajouter le processus à la simulation
     sim.add_sync_process(proc)
