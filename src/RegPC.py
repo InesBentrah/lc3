@@ -23,7 +23,7 @@ class RegPC(Elaboratable):
         m.d.comb += ClockSignal("execute").eq(self.Exec)
 
         cond_jsrr =  self.IR[14] & ~self.IR[15] & ~self.IR[11]
-        cond_jsr  =  self.IR[14] & ~self.IR[15] &  self.IR[11]
+        cond_jsr  =  self.IR[14] & ~self.IR[15] & self.IR[11]
         is_jmp    =  self.IR[15] & self.IR[14] & ~cond_jsr
         is_ret    =  self.IR[15] & self.IR[14] & self.IR[8] & self.IR[7] & self.IR[6]
         is_br     = ~self.IR[15] & ~self.IR[14] & ~self.IR[13] & ~self.IR[12]

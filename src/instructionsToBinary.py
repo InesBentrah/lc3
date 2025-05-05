@@ -1,6 +1,6 @@
 import os
 
-# Conversion registre -> binaire
+# Conversion registre en binaire
 def registresToBinary(reg):
     table = {
         "R0": "000", "R1": "001", "R2": "010", "R3": "011",
@@ -31,7 +31,6 @@ def instructionSansArgument(instr):
 def instructionUnArgument(tab, map_label, ligne):
     instr, arg = tab
 
-    # --- Gestion de tous les BR* ---
     if instr.startswith("BR"):
         # 1) Flags NZP dynamiques
         flags = instr[2:] if len(instr) > 2 else "nzp"
@@ -39,9 +38,6 @@ def instructionUnArgument(tab, map_label, ligne):
             if c not in "nzp":
                 raise Exception(f"Flag invalide pour {instr} : {c}")
         cond_bits = "".join('1' if c in flags else '0' for c in "nzp")
-
-        # 2) Debug adresses
-        print(f"[DEBUG {instr}] current_addr={ligne}, next_pc={ligne+1}, target={map_label[arg]}")
 
         # 3) Calcul offset par rapport au PC+1
         raw_offset = map_label[arg] - (ligne + 1)
@@ -55,12 +51,10 @@ def instructionUnArgument(tab, map_label, ligne):
 
         return "0000" + cond_bits + offset
 
-    # JMP / JSR / JSRR / TRAP inchangés, en ajustant aussi JSR pour PC+1
     elif instr == "JMP":
         return "1100000" + registresToBinary(arg) + "000000"
 
     elif instr == "JSR":
-        print(f"[DEBUG JSR] current_addr={ligne}, next_pc={ligne+1}, target={map_label[arg]}")
         raw_offset = map_label[arg] - (ligne + 1)
         if raw_offset < -1024 or raw_offset > 1023:
             raise Exception(f"Offset hors plage pour JSR vers {arg} : {raw_offset}")
@@ -86,7 +80,6 @@ def instructionDeuxArguments(tab, map_label=None, ligne=None):
         opcode = {"LEA": "1110", "LD": "0010", "ST": "0011", "LDI": "1010", "STI": "1011"}[instr]
         if isinstance(arg, str) and arg in map_label:
             raw_offset = map_label[arg] - (ligne + 1)
-            print(f"[DEBUG {instr}] current_addr={ligne}, next_pc={ligne+1}, target={map_label[arg]}")
             if raw_offset < -256 or raw_offset > 255:
                 raise Exception(f"Offset hors plage pour {instr} vers {arg} : {raw_offset}")
             offset = sext(raw_offset, 9)
@@ -131,7 +124,7 @@ def assemblyToTab(fic):
     with open(fic, 'r') as f:
         lines = f.readlines()
 
-    # Détection de l'origine
+    # Détection de l'origine (pas actif actuellement)
     origin = 0
     for line in lines:
         code = line.strip().split(';')[0]
@@ -152,7 +145,6 @@ def assemblyToTab(fic):
         else:
             current_addr += 1
 
-    print("=== Labels et adresses ===")
     print(label_map)
 
     # 2ème passe: traduction
@@ -191,15 +183,12 @@ def assemblyToTab(fic):
     return instructions_bin, instructions_ass
 
 # Lecture binaire
-
 def binaryToTab(fic):
     instructions = []
     with open(fic, "rb") as f:
         while chunk := f.read(2):
             instructions.append(format(int.from_bytes(chunk, "big"), "016b"))
     return instructions
-
-# Wrapper de sélection
 
 def instructionsToTab(fic):
     _, ext = os.path.splitext(fic)
@@ -211,7 +200,6 @@ def instructionsToTab(fic):
         raise Exception("Erreur : Mauvais format de fichier !")
 
 # Point d'entrée
-
 if __name__ == "__main__":
     fic = "../test.asm"
     try:
