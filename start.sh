@@ -3,21 +3,16 @@
 # Lancer les tests unitaires
 echo "Lancement des tests unitaires..."
 
-# Lancer les tests dans le répertoire testUnitaire
-python3 src/testUnitaire/TestLDI.py
-python3 srctestUnitaire/TestLD.py
-python3 src/testUnitaire/TestLDR.py
-python3 src/testUnitaire/TestSTI.py
-python3 src/testUnitaire/TestST.py
-python3 src/testUnitaire/TestSTR.py
+# Lancer uniquement les fichiers Python dans le dossier testUnitaire
+for test_file in src/testUnitaire/Test*.py; do
+    echo "→ Exécution de $test_file"
+    python3 "$test_file"
+    if [ $? -ne 0 ]; then
+        echo "❌ Échec dans $test_file. Arrêt du script."
+        exit 1
+    fi
+done
 
-# Vérifier si les tests ont réussi
-if [ $? -eq 0 ]; then
-    echo "Tous les tests unitaires ont réussi."
-else
-    echo "Des tests ont échoué. Arrêt du script."
-    exit 1
-fi
 
 # Lancer le MainModule
 echo "Lancement du MainModule..."

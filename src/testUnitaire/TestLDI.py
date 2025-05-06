@@ -64,9 +64,9 @@ class TestLDI(unittest.TestCase):
                     break
                 yield
             
-            value1=yield dut.registres.regR[2]
-            value2=yield dut.registres.regR[3]
-            value3=yield dut.registres.regR[4]
+            value1=yield dut.registres.regR[2].as_unsigned()
+            value2=yield dut.registres.regR[3].as_unsigned()
+            value3=yield dut.registres.regR[4].as_unsigned()
             #print(value)
 
             self.assertEqual(value1, 0x1234, "STI should store R2 at mem[0x100]")

@@ -14,7 +14,7 @@ class TestLDR(unittest.TestCase):
             0x2203,  # LD R1, value (charge une valeur dans R1)
             0x2403,  # LD R2, PTR (charge une adresse dans R2)
             0x7280,  # STR R1, R2, #0 (stocke R1 dans mem[R2])
-            0xF025,  # TRAP (fin du programme)
+            0xF025,  # HALT (fin du programme)
         
             0x5678,  # value (valeur à charger dans R1)
             0x0010   # PTR (adresse à charger dans R2)
@@ -34,7 +34,7 @@ class TestLDR(unittest.TestCase):
                 yield
 
             # Vérification de la mémoire à l'adresse donnée par R2
-            value_at_mem_0010 = yield dut.ram.data[0x0010]  # On vérifie l'adresse contenue dans R2
+            value_at_mem_0010 = yield dut.ram.data[0x0010].as_unsigned()  # On vérifie l'adresse contenue dans R2
             self.assertEqual(value_at_mem_0010, 0x5678, "STR should store R1 at mem[R2 + 0]")
 
             print("test_LD_STR [OK]")

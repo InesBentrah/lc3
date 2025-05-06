@@ -14,7 +14,7 @@ class TestSTI(unittest.TestCase):
             0x2405,  #LD R2, VALUE Charger une valeur dans R2
             0Xb402, # STI R2, PTR Stocker R2 dans l’adresse pointée par PTR
             0xa601, # LDI R3, PTR Charger la valeur stockée pour vérifier
-            0xF025, # TRAP . le programme termine
+            0xF025, # HALT . le programme termine
             0x0005, #PTR     .FILL ADDR     ; Adresse où la valeur doit être stockée
             0x0000, #ADDR    .BLKW 1        ; Emplacement mémoire réservé
             0x5678 #VALUE   .FILL x5678    ; Valeur à stocker
@@ -31,7 +31,7 @@ class TestSTI(unittest.TestCase):
                     break
                 yield
             
-            value=yield dut.registres.regR[2]
+            value=yield dut.registres.regR[2].as_unsigned()
             #print(value)
 
             self.assertEqual(value, 0x5678, "STI should store R2 at indirect address")
