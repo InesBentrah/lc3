@@ -11,7 +11,7 @@ from ALU import Alu
 from registres import Registres
 from writeVal import WriteVal
 from RegPC import RegPC
-import instructionsToBinary
+from instructionsToBinary import *
 
 class MainModule(Elaboratable):
     def __init__(self,data):
@@ -95,9 +95,7 @@ class MainModule(Elaboratable):
         m.d.comb+=registres.dataIn.eq(
             Mux(regPC.write_reg7, regPC.regR7, writeval.RegIn)
         )
-        m.d.comb+=registres.writeReg.eq(
-            Mux(regPC.write_reg7, regPC.regR7, self.writeReg)
-        )
+        m.d.comb += registres.writeReg.eq(self.writeReg | regPC.write_reg7)
         
         
         #connecter regPC avec le circuit triclock , registres , decodeIR , NZP, et RAM
@@ -185,20 +183,34 @@ if __name__ == "__main__":  # correspond
                    0x0002, #L'adresse de la donnée est stockée ici
                    0xabcd]  #La valeur à charger est ici
     
-    dut = MainModule(instructions4)
+    inst, lignes = instructionsToTab('../test.asm')
+
+    dut = MainModule(inst)
     sim = Simulator(dut)
 
     # Ajouter un signal d'horloge pour la simulation
     sim.add_clock(1e-6)
 
+    def printColor(str, x) : 
+        if x == 0 :
+            return f'\033[93m{str}\033[0m'
+        else :
+            return f'\033[91m{str}\033[0m' if str == 0 else f'\033[92m{str}\033[0m'
+
     # Définir le processus de simulation
     def proc():
         i = 0
         while True : 
-            if i % 2 == 0 : 
+            if i % 3 == 0 : 
                 input(f"Appuie sur Entrée pour le cycle {i}...")
                 PC = yield dut.regPC.PC
                 print(f"PC : {PC} / IR : {lignes[PC]}")
+                
+                fetch = yield dut.triclock.fetch
+                execute = yield dut.triclock.execute
+                AGEX = yield dut.triclock.AGEX
+
+                print(f"Fetch : {printColor(fetch, 1)} / Execute : {printColor(execute, 1)} / AGEX : {printColor(AGEX, 1)}")
 
                 for j, reg in enumerate(dut.registres.regR):  # On itere sur les registres
                     reg_val = yield reg  # Valeur du registre
@@ -215,5 +227,5 @@ if __name__ == "__main__":  # correspond
     sim.add_sync_process(proc)
 
     # Sauvegarder la simulation dans un fichier VCD
-    with sim.write_vcd("tests/testMain1.vcd"):
+    with sim.write_vcd("tests/testMain.vcd"):
         sim.run()

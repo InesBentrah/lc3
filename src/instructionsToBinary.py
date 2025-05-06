@@ -66,6 +66,18 @@ def instructionUnArgument(tab, map_label, ligne):
 
     elif instr == "TRAP":
         return "11110000" + format(int(arg, 0), "08b")
+    
+    elif instr == ".FILL":
+        val = int(arg.strip(), 0)
+        return f"{val & 0xFFFF:016b}"
+
+    elif instr == ".STRINGZ":
+        result = ""
+        for c in arg.strip('"'):
+            result += f"{ord(c):04x}\n"
+        
+        result += "0000"
+        return result
 
     else:
         raise Exception(f"Instruction inconnue à un argument : {instr}")

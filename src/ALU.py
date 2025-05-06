@@ -18,7 +18,7 @@ class Alu(Elaboratable):
             res : Signal sur 16 bits qui contiendra le resultat de l'opération effectué
         '''
         self.IR=IR
-        self.cst=Signal(unsigned(16))
+        self.cst=Signal(16)
         self.sr1=Signal(unsigned(16))
         self.sr2=Signal(unsigned(16))
         self.op=Signal(unsigned(2))
@@ -35,7 +35,7 @@ class Alu(Elaboratable):
 
         # Ajout de variable dans le circuit combinatoire
         # Initialisation des variables cst, useCst et op
-        m.d.comb+=self.cst.eq(self.IR[0:5])
+        m.d.comb+=self.cst.eq(self.IR[0:5].as_signed())
         m.d.comb+=self.useCst.eq(self.IR[5]) 
         m.d.comb+=self.op.eq(self.IR[14:16]) 
         
@@ -58,7 +58,7 @@ class Alu(Elaboratable):
                      m.d.comb+=self.res.eq(self.sr2 & self.sr1)
             # Si op vaut 10 (donc 2 en décimal), nous sommes face à un NOT 
             with m.Case(2):
-                m.d.comb+=self.res.eq(~self.sr1)
+                m.d.comb+=self.res.eq(~self.sr1 & 0xFFFF)
                      
         return m  
     
