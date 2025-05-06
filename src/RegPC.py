@@ -11,9 +11,6 @@ class RegPC(Elaboratable):
         self.IR          = IR            # instruction courante
         self.PC          = Signal(16)
 
-        self.regR7       = Signal(16)    # PC+1 pour R7
-        self.next_PC     = Signal(16)    # PC suivant
-
     def elaborate(self, platform):
         m = Module()
 
@@ -31,12 +28,16 @@ class RegPC(Elaboratable):
             with m.Elif( self.IR[14] & self.IR[11]  ):
                 # sauvegarde PC+1 dans R7
                 offset11 = Signal(signed(16))
-                m.d.comb += offset11.eq(self.IR[0:11].as_signed())
+                signe = self.IR[10]
+                m.d.comb += offset11.eq(Cat(self.IR[0:11], Repl(signe, 5)))
                 m.d.execute += self.PC.eq(self.PC + 1 + offset11)    
 
             #BR off 9 : PC <- PC+offset9
             with m.Else():
-                m.d.execute+=self.PC.eq(self.PC+1 +(self.IR[0:9].as_signed()) ) 
+                offset9 = Signal(signed(16))
+                signe = self.IR[8]
+                m.d.comb += offset9.eq(Cat(self.IR[0:9], Repl(signe, 7)))
+                m.d.execute+=self.PC.eq(self.PC + 1 + offset9) 
         with m.Else():
             m.d.execute+=self.PC.eq(self.PC +1)
 

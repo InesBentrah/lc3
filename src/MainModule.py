@@ -181,8 +181,7 @@ if __name__ == "__main__":  # correspond
                    0x0002, #L'adresse de la donnée est stockée ici
                    0xabcd]  #La valeur à charger est ici
     
-    inst, lignes = instructionsToTab('../test.asm')
-
+    inst, lignes, addr_to_line = instructionsToTab('../test.asm')
     dut = MainModule(inst)
     sim = Simulator(dut)
 
@@ -199,24 +198,24 @@ if __name__ == "__main__":  # correspond
     def proc():
         i = 0
         while True : 
-            if i % 3 == 0 : 
-                input(f"Appuie sur Entrée pour le cycle {i}...")
-                PC = yield dut.regPC.PC
-                print(f"PC : {PC} / IR : {lignes[PC]}")
-                
-                fetch = yield dut.triclock.fetch
-                execute = yield dut.triclock.execute
-                AGEX = yield dut.triclock.AGEX
+            input(f"Appuie sur Entrée pour le cycle {i}...")
+            PC = yield dut.regPC.PC
+            ligne_src = addr_to_line.get(PC, ".END")
+            print(f"PC : {PC} / Source : {ligne_src}")
+            
+            fetch = yield dut.triclock.fetch
+            execute = yield dut.triclock.execute
+            AGEX = yield dut.triclock.AGEX
 
-                print(f"Fetch : {printColor(fetch, 1)} / Execute : {printColor(execute, 1)} / AGEX : {printColor(AGEX, 1)}")
+            print(f"Fetch : {printColor(fetch, 1)} / Execute : {printColor(execute, 1)} / AGEX : {printColor(AGEX, 1)}")
 
-                for j, reg in enumerate(dut.registres.regR):  # On itere sur les registres
-                    reg_val = yield reg  # Valeur du registre
-                    print(f"R{j}: {hex(reg_val)}")
-                print("\n")
+            for j, reg in enumerate(dut.registres.regR):  # On itere sur les registres
+                reg_val = yield reg  # Valeur du registre
+                print(f"R{j}: {hex(reg_val)}")
+            print("\n")
 
-                if lignes[PC] == ".END" :
-                    break
+            if ligne_src.strip().upper() == ".END" :
+                break
             i += 1
             yield Tick()
             
