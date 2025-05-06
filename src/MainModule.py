@@ -77,7 +77,7 @@ class MainModule(Elaboratable):
         m.d.comb+=registres.sr2.eq(self.regIR[0:3])
         m.d.comb+=registres.sr1.eq(self.regIR[6:9])
         m.d.comb+=registres.dr_sr.eq(
-            Mux(regPC.write_reg7, Const(7, 3), self.regIR[9:12])
+            Mux(decode.write_reg7, Const(7, 3), self.regIR[9:12])
         )
         
         # connecter les alu avec les entree demandée 
@@ -92,12 +92,8 @@ class MainModule(Elaboratable):
         
         #connecter les registre avec writeVal pour faire une ecriture  
         # donnée fourni par writeval dans une registre
-        m.d.comb+=registres.dataIn.eq(
-            Mux(regPC.write_reg7, regPC.regR7, writeval.RegIn)
-        )
-        m.d.comb+=registres.writeReg.eq(
-            Mux(regPC.write_reg7, regPC.regR7, self.writeReg)
-        )
+        m.d.comb+=registres.dataIn.eq(writeval.RegIn)
+        m.d.comb+=registres.writeReg.eq(self.writeReg)
         
         
         #connecter regPC avec le circuit triclock , registres , decodeIR , NZP, et RAM

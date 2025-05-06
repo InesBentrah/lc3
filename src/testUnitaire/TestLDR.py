@@ -29,14 +29,13 @@ class TestLDR(unittest.TestCase):
                     break
                 yield
             
-            value=yield dut.registres.regR[3]
+            value=yield dut.registres.regR[3].as_unsigned()
 
             self.assertEqual(value, 0x9ABC, "LDR load value at R3")
             print("test_LDR_SIMPLE [OK]")
 
         sim.add_sync_process(process)
-        with sim.write_vcd("testLDR.vcd"):
-            sim.run()
+        sim.run()
         
     
     

@@ -17,11 +17,11 @@ class GetAddr(Elaboratable) :
     def __init__(self, IR, PC) : 
         self.IR = IR
         self.PC = PC
-        self.BaseR = Signal(unsigned(16))
+        self.BaseR = Signal(signed(16))
         self.fetch = Signal()
         self.STI_LDI=Signal()
         self.addr = Signal(unsigned(16))
-        self.memout=Signal(unsigned(16))
+        self.memout=Signal(signed(16))
         self.AGEX=Signal()
         self.addrInter=Signal(unsigned(16))
     

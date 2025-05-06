@@ -12,7 +12,7 @@ class TestLD(unittest.TestCase):
     def test_LD_simple(self):
         test_ld = [
             0x2201,   # LD R1, +1
-            0xF025,   # TRAP
+            0xF025,   # HALT
             0x1234    # .FILL
             ]
         dut = MainModule(test_ld)

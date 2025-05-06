@@ -19,10 +19,10 @@ class WriteVal(Elaboratable) :
         '''
         self.load=Signal()
         self.IR=IR
-        self.ALUrest=Signal(unsigned(16))
-        self.MemOut=Signal(unsigned(16))
+        self.ALUrest=Signal(signed(16))
+        self.MemOut=Signal(signed(16))
         self.PC=Signal(unsigned(16))
-        self.RegIn=Signal(unsigned(16))
+        self.RegIn=Signal(signed(16))
     
     def elaborate(self, platform) -> Module : 
         '''
@@ -38,8 +38,9 @@ class WriteVal(Elaboratable) :
         with m.If( (~self.IR[15]) & self.IR[14] & (~self.IR[13]) & (~self.IR[12]) ):
             m.d.comb+=self.RegIn.eq(self.PC +1 )
         
+        #LEA opode 1110
         with m.Elif(self.IR[15] & self.IR[14] & self.IR[13] & (~self.IR[12])):
-            m.d.comb+=self.RegIn.eq(self.PC + self.IR[0:11].as_signed() +1)
+            m.d.comb+=self.RegIn.eq(self.PC + self.IR[0:9].as_signed() +1)
                 
         with m.Elif(self.load):
             m.d.comb+=self.RegIn.eq(self.MemOut)

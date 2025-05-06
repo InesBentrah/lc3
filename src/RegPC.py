@@ -12,7 +12,6 @@ class RegPC(Elaboratable):
         self.PC          = Signal(16)
 
         self.regR7       = Signal(16)    # PC+1 pour R7
-        self.write_reg7  = Signal()      # écriture R7
         self.next_PC     = Signal(16)    # PC suivant
 
     def elaborate(self, platform):
@@ -24,12 +23,13 @@ class RegPC(Elaboratable):
 
         with m.If(self.JumpInstr &  (  self.IR[15] | self.IR[14]  | self.condition )  ):
             
-            #JMP, RET ou JSRR utiliser PC <-BaseR
+            #JMP, RET ou JSRR utiliser ou JUMP PC <-BaseR
             with m.If(  self.IR[14]   &  ~(self.IR[11]) ):
-                m.d.execute+=self.PC.eq(self.sr1) # JMP et RET
+                m.d.execute+=self.PC.eq(self.sr1) 
             
             #JSR off 11 : PC <- PC+offset11
             with m.Elif( self.IR[14] & self.IR[11]  ):
+                # sauvegarde PC+1 dans R7
                 offset11 = Signal(signed(16))
                 m.d.comb += offset11.eq(self.IR[0:11].as_signed())
                 m.d.execute += self.PC.eq(self.PC + 1 + offset11)    

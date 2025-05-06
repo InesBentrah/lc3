@@ -18,12 +18,12 @@ class Alu(Elaboratable):
             res : Signal sur 16 bits qui contiendra le resultat de l'opération effectué
         '''
         self.IR=IR
-        self.cst=Signal(unsigned(16))
-        self.sr1=Signal(unsigned(16))
-        self.sr2=Signal(unsigned(16))
-        self.op=Signal(unsigned(2))
+        self.cst=Signal(signed(16))
+        self.sr1=Signal(signed(16))
+        self.sr2=Signal(signed(16))
+        self.op=Signal(signed(2))
         self.useCst=Signal() 
-        self.res=Signal(unsigned(16))
+        self.res=Signal(signed(16))
         
     def elaborate(self, platform):
         '''
@@ -35,9 +35,9 @@ class Alu(Elaboratable):
 
         # Ajout de variable dans le circuit combinatoire
         # Initialisation des variables cst, useCst et op
-        m.d.comb+=self.cst.eq(self.IR[0:5])
-        m.d.comb+=self.useCst.eq(self.IR[5]) 
-        m.d.comb+=self.op.eq(self.IR[14:16]) 
+        m.d.comb+=self.cst.eq(self.IR[0:5].as_signed())
+        m.d.comb+=self.useCst.eq(self.IR[5].as_signed()) 
+        m.d.comb+=self.op.eq(self.IR[14:16].as_signed()) 
         
         # Boucle de gestion de l'opération
         with m.Switch(self.op) :

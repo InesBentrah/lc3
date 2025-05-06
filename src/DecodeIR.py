@@ -27,7 +27,7 @@ class DecodeIR(Elaboratable):
         self.opcode = Signal(unsigned(4))
         self.Sreg = Signal(unsigned(3))
         self.Dreg = Signal(unsigned(3))
-        self.immediat = Signal(unsigned(6))
+        self.immediat = Signal(signed(6))
         
         
         self.load=Signal()
@@ -37,6 +37,7 @@ class DecodeIR(Elaboratable):
         self.writeReg=Signal()
         self.STI_LDI=Signal()
         self.HALT=Signal()
+        self.write_reg7=Signal()
 
     def elaborate(self, platform) :
         '''
@@ -50,7 +51,7 @@ class DecodeIR(Elaboratable):
         instruction.d.comb += self.opcode.eq(self.instr[12:16]) # Opcode se trouve aux position 12 à 15
         instruction.d.comb +=self.Sreg.eq(self.instr[9:12]) # Registre siurce se trouve aux position 9 à 11
         instruction.d.comb +=self.Dreg.eq(self.instr[6:9])# Registre destination se trouve aux positions 6 à 8
-        instruction.d.comb +=self.immediat.eq(self.instr[0:6]) # Immediat se trouve aux positions 0 à 5 
+        instruction.d.comb +=self.immediat.eq(self.instr[0:6].as_signed()) # Immediat se trouve aux positions 0 à 5 
             
         instruction.d.comb +=self.store.eq(self.instr[13] & self.instr[12])
         instruction.d.comb +=self.load.eq(self.instr[13] & (~self.instr[12]))
@@ -60,6 +61,10 @@ class DecodeIR(Elaboratable):
         
         instruction.d.comb+=self.STI_LDI.eq( (self.load | self.store) & (self.instr[15] & ~(self.instr[14])))
         instruction.d.comb+=self.HALT.eq(self.instr == 0xF025)
+        
+        with instruction.If(self.jump & ~(self.instr[15]) & self.instr[14] ):
+            instruction.d.comb+=self.write_reg7.eq(1) 
+        
         
         
         return instruction

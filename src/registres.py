@@ -29,8 +29,8 @@ class Registres(Elaboratable) :
         self.sr1=Signal(unsigned(3))
         self.sr2=Signal(unsigned(3))
         self.dr_sr=Signal(unsigned(3))
-        self.dataIn=Signal(unsigned(16))
-        self.regR = [ Signal(16) for _ in range(8) ] # Registres R0 à R7
+        self.dataIn=Signal(signed(16))
+        self.regR = [ Signal(signed(16)) for _ in range(8) ] # Registres R0 à R7
         
         #self.pc = Signal(16) # Registre PC
         #self.ir = Signal(16) # Registre IR
@@ -93,6 +93,5 @@ class Registres(Elaboratable) :
                 Mux(self.dr_sr[1],Mux(self.dr_sr[0],self.regR[7],self.regR[6]),Mux(self.dr_sr[0],self.regR[5],self.regR[4]) ) ,
                 Mux(self.dr_sr[1],Mux(self.dr_sr[0],self.regR[3],self.regR[2]),Mux(self.dr_sr[0],self.regR[1],self.regR[0]))
             ))
-
 
         return m
