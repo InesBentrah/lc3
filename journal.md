@@ -55,4 +55,18 @@ Bonus :
 [ ] pipelines et autres optimisation
 [ ] interruptions ?
 
+## 5/5/25 Degorre
 
+Fait :
+
+[X] finir les autres instructions
+[X] finir l'implémentation de l'assembleur en python (-> pourvoir lire de l'assembleur et l'exécuter dans le simulateur, mais aussi lire code binaire déjà assemblé)
+[X] tests
+[X] visualisation (penser à la soutenance)
+[x] interruptions ? (en fait : interrompre le simulateur. Il ne s'agissait pas de gérer les interruptions du matériel simulé)
+
+À faire :
+
+[ ] vrais programmes à exécuter dans le simulateur
+[ ] observation de la mémoire dans le visualisateur ?
+[ ] préparer la soutenance
