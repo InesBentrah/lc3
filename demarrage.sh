@@ -25,6 +25,10 @@ pip install nmigen
 echo "📊 Installation de GTKWave..."
 sudo apt install -y gtkwave
 
+# Installe keybord 
+echo "⌨️​ Installation de Keyboard..."
+sudo apt install -y keyboard
+
 # Installe la bibliothèque Rich
 echo "🎨 Installation de Rich..."
 pip install rich
