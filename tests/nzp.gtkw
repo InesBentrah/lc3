@@ -1,8 +1,0 @@
-[dumpfile] "/home/yin/2024-2025/projet-de-programmation/src/tests/nzp.vcd"
-[dumpfile_size] 392
-[treeopen] top.
-@22
-bench.top.res[15:0]
-bench.top.nzp[2:0]
-bench.top.condition
-bench.IR[15:0]

@@ -1,9 +1,0 @@
-[dumpfile] "/home/inescassis/CoursM1/ProjetLong/projet-de-programmation/src/tests/GetAddr.vcd"
-[dumpfile_size] 622
-[treeopen] top.
-@22
-top.PC[15:0]
-top.IR[15:0]
-top.BaseR[15:0]
-top.fetch
-top.addr[15:0]
