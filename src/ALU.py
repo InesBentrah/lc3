@@ -21,7 +21,7 @@ class Alu(Elaboratable):
         self.cst=Signal(signed(16))
         self.sr1=Signal(signed(16))
         self.sr2=Signal(signed(16))
-        self.op=Signal(signed(2))
+        self.op=Signal(2)
         self.useCst=Signal() 
         self.res=Signal(signed(16))
         
@@ -35,9 +35,12 @@ class Alu(Elaboratable):
 
         # Ajout de variable dans le circuit combinatoire
         # Initialisation des variables cst, useCst et op
-        m.d.comb+=self.cst.eq(self.IR[0:5].as_signed())
-        m.d.comb+=self.useCst.eq(self.IR[5].as_signed()) 
-        m.d.comb+=self.op.eq(self.IR[14:16].as_signed()) 
+        imm5_ext = Signal(signed(16))
+        m.d.comb += imm5_ext.eq(Cat(self.IR[0:5], Repl(self.IR[4], 11)).as_signed())
+
+        m.d.comb += self.cst.eq(imm5_ext),
+        m.d.comb += self.useCst.eq(self.IR[5])
+        m.d.comb += self.op.eq(self.IR[14:16])
         
         # Boucle de gestion de l'opération
         with m.Switch(self.op) :
@@ -47,18 +50,19 @@ class Alu(Elaboratable):
                 with m.If(self.useCst):
                     m.d.comb+=self.res.eq(self.cst + self.sr1)
                 with m.Else():
-                     m.d.comb+=self.res.eq(self.sr2 + self.sr1)
+                    m.d.comb+=self.res.eq(self.sr2 + self.sr1)
 
             # Si op vaut 01 (donc 1 en décimal), nous sommes face à un AND        
             with m.Case(1):
                 # Opération effectué selon si l'on a deux registres ou, un regsitre et un immédiat
                 with m.If(self.useCst):
                     m.d.comb+=self.res.eq(self.cst & self.sr1)
+
                 with m.Else():
-                     m.d.comb+=self.res.eq(self.sr2 & self.sr1)
+                    m.d.comb+=self.res.eq(self.sr2 & self.sr1)
             # Si op vaut 10 (donc 2 en décimal), nous sommes face à un NOT 
             with m.Case(2):
-                m.d.comb+=self.res.eq(~self.sr1 & 0xFFFF)
+                m.d.comb+=self.res.eq(~self.sr1)
                      
         return m  
     

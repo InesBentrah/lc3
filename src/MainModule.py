@@ -75,9 +75,9 @@ class MainModule(Elaboratable):
         
         
         m.d.comb+=registres.sr2.eq(self.regIR[0:3])
-        m.d.comb+=registres.sr1.eq(self.regIR[9:12])
+        m.d.comb+=registres.sr1.eq(decode.Dreg)
         m.d.comb+=registres.dr_sr.eq(
-            Mux(decode.write_reg7, Const(7, 3), self.regIR[9:12])
+            Mux(decode.write_reg7, Const(7, 3), decode.Sreg)
         )
         
         # connecter les alu avec les entree demandée 
