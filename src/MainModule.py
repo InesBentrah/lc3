@@ -118,15 +118,40 @@ class MainModule(Elaboratable):
 
         return m
 
-if __name__ == "__main__":  # correspond
-    inst, lignes, addr_to_line = instructionsToTab('test.asm')
+if __name__ == "__main__":
+    console = Console()
+
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+    PROJECT_ROOT = os.path.dirname(BASE_DIR)
+    ASSEMBLEUR_DIR = os.path.join(PROJECT_ROOT, "assembleur")
+
+    def choisir_fichier_asm(dossier=ASSEMBLEUR_DIR):
+        fichiers = [f for f in os.listdir(dossier) if f.endswith(".asm")]
+        if not fichiers:
+            console.print(f"[red]✘ Aucun fichier .asm trouvé dans le dossier '{dossier}'[/]")
+            exit(1)
+
+        console.print("[bold green]Fichiers disponibles :[/]")
+        for i, fichier in enumerate(fichiers, start=1):
+            console.print(f"  {i}. {fichier}")
+
+        while True:
+            try:
+                choix = int(Prompt.ask("[bold]Entrez le numéro du fichier à charger[/]", default="1", console=console))
+                if 1 <= choix <= len(fichiers):
+                    return os.path.join(dossier, fichiers[choix - 1])
+                else:
+                    console.print("[red]✘ Numéro invalide. Essayez encore.[/]")
+            except ValueError:
+                console.print("[red]✘ Entrée invalide. Entrez un nombre.[/]")
+
+    asm_file = choisir_fichier_asm()
+    inst, lignes, addr_to_line = instructionsToTab(asm_file)
     dut = MainModule(inst)
     sim = Simulator(dut)
 
     # Ajouter un signal d'horloge pour la simulation
     sim.add_clock(1e-6)
-
-    console = Console()
 
     def demander_choix():
         while True:
@@ -191,6 +216,8 @@ if __name__ == "__main__":  # correspond
     # Ajouter le processus à la simulation
     sim.add_sync_process(proc)
 
+    VCD_PATH = os.path.join(PROJECT_ROOT, "src/tests", "testMain.vcd")
+
     # Sauvegarder la simulation dans un fichier VCD
-    with sim.write_vcd("src/tests/testMain.vcd"):
+    with sim.write_vcd(VCD_PATH):
         sim.run()
