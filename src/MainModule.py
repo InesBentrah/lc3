@@ -1,5 +1,10 @@
 from nmigen import *
 from nmigen.back.pysim import *
+from rich import *
+from rich.panel import Panel
+from rich.console import Console
+from rich.table import Table
+from rich.prompt import Prompt, InvalidResponse
 
 from DecodeIR import DecodeIR
 from TriClock import TriClock
@@ -110,119 +115,109 @@ class MainModule(Elaboratable):
         m.d.comb+=GetAddr.STI_LDI.eq(self.decodeIR.STI_LDI)
         m.d.comb+=GetAddr.memout.eq(self.ram.dat_r)
         m.d.comb+=GetAddr.AGEX.eq(self.triclock.AGEX)
-        
-    
-        
 
         return m
 
-if __name__ == "__main__":  # correspond
-    
-    #fonction pour calculer la longueur d'une chaine de caractère 
-    instructions1 = [0xe20a, # LEA R1, str : R1<-PC+10
-                    0x1060, #ADD R0, R1, 0 : R0<-R1+0
-                    0X6400, #LDR R2, R0, 0 : R2<-mem[R0+0]
-                    0x0403, #BRz endw  : si negatif alors saute jusqu'à label endw
-                    0x1021, #ADD R0, R0, 1 : R0<-R0+1
-                    0x6400, #LDR R2, R0, 0 : R2<- mem[R0+0]
-                    0x0bfd, #BRnp loop   : si negatif ou positif alors on continue la boucle
-                    0x927f, #NOT R1, R1 
-                    0X1261, #ADD R1, R1, 1 
-                    0x1001, #ADD R0, R0, R1 : R0<-R0-R1
-                    0X0fff, #BR finish 
-                    0X0041, # str:    .STRINGZ "Akdhkhdkhdhk"
-                    0x006b,
-                    0x0064,
-                    0X0068,
-                    0x006b,
-                    0X0068,
-                    0X0064,
-                    0X006b,
-                    0x0068,
-                    0x0064, 
-                    0x0068, 
-                    0x006b,
-                    0X0000  ] 
-    
-    #test pour instruction LD et ST
-    instructions2=[0x2008, #LD R0,8  : R0<-mem[PC+8]
-                   0X200f, #LD R0,nbr1 : R0<-mem[PC+15]
-                   0x200f, #LD R0,nbr2 : R0<-mem[PC+15]
-                   0x200f, #LD R0,nbr3  : R0<-mem[PC+15]
-                   0x300c, #ST R0,nbr1 : mem[PC+12]<-R0
-                   0x1262, #ADD R1,R1,2 : R1 <-R1+2
-                   0x320b,#ST R1,nbr2 : mem[PC+11]<-R1
-                   0x14a3, #ADD R2,R2,3 : R2<-R2+3
-                   0x340a, #ST R2,nbr3 : mem[PC+10]<-R2
-                   0x0061, #string:   .STRINGZ "abcdefg"
-                   0x0062,
-                   0x0063,
-                   0x0064,
-                   0x0065,
-                   0x0066,
-                   0x0067,
-                   0x0000,
-                   0x000a, #nbr1 :	.FILL 10
-                   0x0014, #nbr2 : .FILL 20
-                   0x0061, #nbr3 : .STRINGZ "a"
-                   0x0000]
-    
-    instructions3=[0x2203, #LD R2,3  : R2 <-mem[PC+3]
-                   0x2403, #LDR R1,R0,3 :R1 <-mem[R0+3]
-                   0x7442,  # STR R2,R1,2 :  mem[R1+2]<-R2
-                   0x6642, ## LDR R3,R1,2 : R3<-mem[R1+2]
-                   0x000a, #Adresse de base
-                   0x1234 ] #Valeur à stocker
-    
-    instructions4=[0x1263, 0x1261, 0x4802, 0x1023, 0xf025, 0x1241, 0xc1c0]
-	                                                  
-                                                   
-    instructions4=[0xa200, #LDI R0,0       R0<-mem[mem[PC+0]]
-                   0x0002, #L'adresse de la donnée est stockée ici
-                   0xabcd]  #La valeur à charger est ici
-    
-    inst, lignes, addr_to_line = instructionsToTab('../test.asm')
+if __name__ == "__main__":
+    console = Console()
+
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+    PROJECT_ROOT = os.path.dirname(BASE_DIR)
+    ASSEMBLEUR_DIR = os.path.join(PROJECT_ROOT, "assembleur")
+
+    def choisir_fichier_asm(dossier=ASSEMBLEUR_DIR):
+        fichiers = [f for f in os.listdir(dossier) if f.endswith(".asm")]
+        if not fichiers:
+            console.print(f"[red]✘ Aucun fichier .asm trouvé dans le dossier '{dossier}'[/]")
+            exit(1)
+
+        console.print("[bold green]Fichiers disponibles :[/]")
+        for i, fichier in enumerate(fichiers, start=1):
+            console.print(f"  {i}. {fichier}")
+
+        while True:
+            try:
+                choix = int(Prompt.ask("[bold]Entrez le numéro du fichier à charger[/]", default="1", console=console))
+                if 1 <= choix <= len(fichiers):
+                    return os.path.join(dossier, fichiers[choix - 1])
+                else:
+                    console.print("[red]✘ Numéro invalide. Essayez encore.[/]")
+            except ValueError:
+                console.print("[red]✘ Entrée invalide. Entrez un nombre.[/]")
+
+    asm_file = choisir_fichier_asm()
+    inst, lignes, addr_to_line = instructionsToTab(asm_file)
     dut = MainModule(inst)
     sim = Simulator(dut)
 
     # Ajouter un signal d'horloge pour la simulation
     sim.add_clock(1e-6)
 
-    def printColor(str, x) : 
-        if x == 0 :
-            return f'\033[93m{str}\033[0m'
-        else :
-            return f'\033[91m{str}\033[0m' if str == 0 else f'\033[92m{str}\033[0m'
+    def demander_choix():
+        while True:
+            try:
+                return Prompt.ask(
+                    "[bold]Voulez-vous un parcours par cycles ou par instructions ?[/]",
+                    choices=["cycles", "instructions"],
+                    default="cycles",
+                    console=console
+                )
+            except InvalidResponse:
+                console.print("[red]✘ Entrée invalide ! Tapez 'cycles' ou 'instructions'.[/]")
+
+    # Parcourir par cycles (False) ou par instructions (True)
+    cycles_ou_instr = (demander_choix() == "instructions")
 
     # Définir le processus de simulation
     def proc():
         i = 0
-        while True : 
-            input(f"Appuie sur Entrée pour le cycle {i}...")
-            PC = yield dut.regPC.PC
-            ligne_src = addr_to_line.get(PC, ".END")
-            print(f"PC : {PC} / Source : {ligne_src}")
-            
-            fetch = yield dut.triclock.fetch
-            execute = yield dut.triclock.execute
-            AGEX = yield dut.triclock.AGEX
+        while True :
+            if not cycles_ou_instr or i % 3 == 0:
+                PC = yield dut.regPC.PC
+                ligne_src = addr_to_line.get(PC, ".END")
 
-            print(f"Fetch : {printColor(fetch, 1)} / Execute : {printColor(execute, 1)} / AGEX : {printColor(AGEX, 1)}")
+                print(Panel(f"\nProchaine instruction : {ligne_src}\n", title=f"PC : {PC}", subtitle=f"Appuie sur Entrée pour passer à l'instruction suivante..."))
+                input(f" ")
+                
+                fetch_val = yield dut.triclock.fetch
+                execute_val = yield dut.triclock.execute
+                AGEX_val = yield dut.triclock.AGEX
+                negatif = yield dut.nzp.nzp[2]
+                zero = yield dut.nzp.nzp[1]
+                positif = yield dut.nzp.nzp[0]
 
-            for j, reg in enumerate(dut.registres.regR):  # On itere sur les registres
-                reg_val = yield reg  # Valeur du registre
-                print(f"R{j}: {hex(reg_val)}")
-            print("\n")
+                n = "[blink][on red]N[/][/]" if negatif else "N"
+                z = "[blink][on orange3]Z[/][/]" if zero else "Z"
+                p = "[blink][on green]P[/][/]" if positif else "P"
 
-            if ligne_src.strip().upper() == ".END" :
-                break
+                fetch = "[blink][bold green]Fetch[/][/]" if fetch_val else "Fetch"             
+                execute = "[blink][bold green]Execute[/][/]" if execute_val else "Execute"             
+                AGEX = "[blink][bold green]AGEX[/][/]" if AGEX_val else "AGEX"             
+
+                if not cycles_ou_instr :
+                    print(f"{fetch} / {execute} / {AGEX}")
+                print(f"[bold]Drapeaux NZP :[/] {n}{z}{p}\n")
+                table = Table(title="Évolution de la mémoire côté registres")
+                table.add_column("Registres", justify="right", style="magenta")
+                table.add_column("Valeur en hexadécimal", justify="right")
+                table.add_column("Valeur en décimal", justify="right", style="cyan")
+                for j, reg in enumerate(dut.registres.regR):  # On itere sur les registres
+                    reg_val = yield reg  # Valeur du registre
+                    table.add_row(f"[bold]R{j}[/]", f"{hex(reg_val)}", f"{reg_val}")
+                
+                console.print(table)
+                print("\n")
+
+                if ligne_src.strip().upper() == ".END" :
+                    break
             i += 1
             yield Tick()
-            
 
     # Ajouter le processus à la simulation
     sim.add_sync_process(proc)
 
+    VCD_PATH = os.path.join(PROJECT_ROOT, "src/tests", "testMain.vcd")
+
     # Sauvegarder la simulation dans un fichier VCD
-    with sim.write_vcd("tests/testMain.vcd"):
+    with sim.write_vcd(VCD_PATH):
         sim.run()

@@ -1,5 +1,5 @@
 #!/bin/bash
-
+source nmigen-env/bin/activate
 # Lancer les tests unitaires
 echo "Lancement des tests unitaires..."
 
