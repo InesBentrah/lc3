@@ -2,7 +2,6 @@ from nmigen import *
 from nmigen.back.pysim import *
 from rich import *
 from rich.panel import Panel
-from curses import *
 from rich.console import Console
 from rich.table import Table
 from rich.prompt import Prompt, InvalidResponse
@@ -120,7 +119,7 @@ class MainModule(Elaboratable):
         return m
 
 if __name__ == "__main__":  # correspond
-    inst, lignes, addr_to_line = instructionsToTab('../test.asm')
+    inst, lignes, addr_to_line = instructionsToTab('test.asm')
     dut = MainModule(inst)
     sim = Simulator(dut)
 
@@ -170,7 +169,8 @@ if __name__ == "__main__":  # correspond
                 execute = "[blink][bold green]Execute[/][/]" if execute_val else "Execute"             
                 AGEX = "[blink][bold green]AGEX[/][/]" if AGEX_val else "AGEX"             
 
-                print(f"{fetch} / {execute} / {AGEX}")
+                if not cycles_ou_instr :
+                    print(f"{fetch} / {execute} / {AGEX}")
                 print(f"[bold]Drapeaux NZP :[/] {n}{z}{p}\n")
                 table = Table(title="Évolution de la mémoire côté registres")
                 table.add_column("Registres", justify="right", style="magenta")
@@ -179,7 +179,6 @@ if __name__ == "__main__":  # correspond
                 for j, reg in enumerate(dut.registres.regR):  # On itere sur les registres
                     reg_val = yield reg  # Valeur du registre
                     table.add_row(f"[bold]R{j}[/]", f"{hex(reg_val)}", f"{reg_val}")
-                    #print(f"R{j}: {hex(reg_val)}")
                 
                 console.print(table)
                 print("\n")
@@ -193,5 +192,5 @@ if __name__ == "__main__":  # correspond
     sim.add_sync_process(proc)
 
     # Sauvegarder la simulation dans un fichier VCD
-    with sim.write_vcd("tests/testMain.vcd"):
+    with sim.write_vcd("src/tests/testMain.vcd"):
         sim.run()
