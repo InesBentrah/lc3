@@ -1,3 +1,5 @@
+## Presentation du projet 
+
 ▶ À quel problème répond-t-il ?
 1- Comment concevoir et implémenter un processeur LC3 à l'aide d'un outil de génération de circuits comme nMigen, dans le but d'explorer son fonctionnement, ses capacités, et d'analyser les limites inhérentes à l'approche basée sur la génération de circuits ?
 2- Comment relaiser un programme semblable à logisim ( en C++) ?
@@ -91,5 +93,8 @@ jalons 4 : avril à mai
     Verifications des drapeaux NZP
     MAJ du PC en fonction des instructions (BR ,JMP ,TRAP)
     Gestion des adresses pour des traps 
-
-    
+## PréRequis pour utilisation de logiciel 
+    lancer la commande : ./demarrage.sh pour qu'on preparer l'environnement 
+    pour le logiciel
+## Lancement du projet 
+    ./start.sh
