@@ -30,11 +30,15 @@ def instructionSansArgument(instr):
 def instructionUnArgument(tab, map_label, ligne, addr_to_line):
     instr, arg = tab
 
-    if instr.startswith("BR"):
-        flags = instr[2:] if len(instr) > 2 else "nzp"
+    if instr.upper().startswith("BR"):
+        # on extrait les drapeaux après "BR" et on passe en minuscules
+        raw_flags = instr[2:]
+        flags = raw_flags.lower() if raw_flags else "nzp"
+        # validation
         for c in flags:
             if c not in "nzp":
                 raise Exception(f"Flag invalide pour {instr} : {c}")
+        # construction des bits nzp
         cond_bits = "".join('1' if c in flags else '0' for c in "nzp")
         raw_offset = map_label[arg] - (ligne + 1)
         if raw_offset < -256 or raw_offset > 255:
@@ -56,15 +60,23 @@ def instructionUnArgument(tab, map_label, ligne, addr_to_line):
         return "0100000" + registresToBinary(arg) + "000000"
 
     if instr == "TRAP":
-        return "11110000" + format(int(arg, 0), "08b")
+        # on enlève un éventuel '#' pour pouvoir convertir en int
+        code = arg.strip()
+        if code.startswith('#'):
+            code = code[1:]
+        trapvect = int(code, 0)
+        if trapvect < 0 or trapvect > 0xFF:
+            raise Exception(f"Vecteur TRAP invalide : {trapvect}")
+        return "11110000" + format(trapvect, "08b")
 
     if instr == ".FILL":
-        val = int(arg.strip(), 0)
+        code = arg.strip()
+        if code.startswith('#'):
+            code = code[1:]
+        val = int(code, 0)
         return f"{val & 0xFFFF:016b}"
 
     if instr == ".STRINGZ":
-        # NOTE: STRINGZ must be handled at assemblyToTab level,
-        # since it expands to multiple words.
         raise Exception(".STRINGZ ne doit pas être géré ici")
 
     raise Exception(f"Instruction inconnue à un argument : {instr}")
@@ -73,7 +85,7 @@ def instructionUnArgument(tab, map_label, ligne, addr_to_line):
 def instructionDeuxArguments(tab, map_label, ligne):
     instr, dr, arg = tab
     if instr == "NOT":
-        return "1001" + registresToBinary(dr) + registresToBinary(arg) + "11111"
+        return "1001" + registresToBinary(dr) + registresToBinary(arg) + "111111"
 
     if instr in ["LEA", "LD", "ST", "LDI", "STI"]:
         opcode = {"LEA": "1110", "LD": "0010", "ST": "0011",
@@ -84,7 +96,10 @@ def instructionDeuxArguments(tab, map_label, ligne):
                 raise Exception(f"Offset hors plage pour {instr} vers {arg} : {raw_offset}")
             offset = sext(raw_offset, 9)
         else:
-            imm = int(arg, 0)
+            code = arg.strip()
+            if code.startswith('#'):
+                code = code[1:]
+            imm = int(code, 0)
             offset = sext(imm, 9)
         return opcode + registresToBinary(dr) + offset
 
@@ -142,14 +157,16 @@ def assemblyToTab(fic):
                 continue
         # directives
         if code.upper().startswith('.STRINGZ'):
-            s = code.split(None,1)[1].strip().strip('"')
+            s = code.split(None, 1)[1].strip().strip('"')
             addr += len(s) + 1
+        elif code.upper().startswith('.BLKW'):
+            n = int(code.split()[1], 0)
+            addr += n
         else:
             addr += 1
 
     # 2nde passe : traduction et table adresse→ligne
     addr = origin
-    ligne = origin
     for raw in lines:
         code = raw.strip().split(';')[0]
         if not raw.strip():
@@ -173,6 +190,14 @@ def assemblyToTab(fic):
             break
         if instr == '.ORIG':
             # ne pas générer de mot
+            continue
+
+        if instr == '.BLKW':
+            count = int(args[0], 0)
+            for _ in range(count):
+                instructions_bin.append(0)          # mot 0x0000
+                addr += 1
+            instructions_ass.append(raw.rstrip())   # on peut aussi ajouter la ligne
             continue
 
         # dispatcher selon nombre d'arguments
