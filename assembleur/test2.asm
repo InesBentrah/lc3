@@ -7,8 +7,8 @@
             AND R1, R1, 0
             ADD R1, R1, 3
             ADD R2, R1, 6
-
-saut:
+            
+saut:       
             JSR DOUBLE
             LD R5,str
             ST R5,str2

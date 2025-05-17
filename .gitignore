@@ -1,3 +1,5 @@
 report/
 __pycache__/
 src/tests/*
+nmigen/
+nmigen-env/

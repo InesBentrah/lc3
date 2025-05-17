@@ -18,12 +18,29 @@ from writeVal import WriteVal
 from RegPC import RegPC
 from instructionsToBinary import *
 
+'''
+    Classe MainModule : classe permettant de gérer les 
+    interactions entre les différents modules.
+    regPC : registre contenant l'instruction courante.
+    decodeIR : module permettant de décoder l'instruction et de générer des signaux pour informer le(s) module(s) responsable(s) de son exécution.
+    trickClock : module permettant de contrôler les différentes étapes de l'exécution :
+        FETCH : étape de récupération d’une nouvelle instruction.
+        AGEX : étape permettant aux instructions utilisant un adressage intermédiaire de récupérer leur adresse intermédiaire.
+        EXECUTE : étape d’exécution de l’instruction.
+    ramctrl : module permettant de signaler à la RAM les opérations de lecture et d’écriture.
+    ram : module gérant l’écriture et la lecture en mémoire.
+    alu : module permettant d’effectuer les instructions arithmétiques (ADD, NOT, AND).
+    registres : module gérant les 8 registres généraux du LC-3 (R0 à R7).
+    writeReg : signal relié au module decodeIR indiquant si l’instruction courante écrit dans un registre.
+    writeVal : module fournissant les données à écrire dans un registre ou en mémoire.
+    nzp : module permettant de tester si l’une des conditions NZP (Negative, Zero, Positive) est vérifiée.
+    regPC : module permettant de gérer la valeur du Program Counter, utile pour les instructions de saut.
+    GetAddr : module indiquant l’adresse mémoire à lire ou à écrire.
+'''
 class MainModule(Elaboratable):
     def __init__(self,data):
         
         self.regIR=Signal(unsigned(16))
-        # Signal pour arrêter le programme
-        self.STOP = Signal(reset=0)
         
         self.decodeIR=DecodeIR(self.regIR)
         self.triclock=TriClock()

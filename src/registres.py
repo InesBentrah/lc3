@@ -20,11 +20,7 @@ class Registres(Elaboratable):
         # Registres R0 à R7
         self.regR = Array([Signal(signed(16)) for _ in range(8)])
 
-        # Autres registres système (optionnel)
-        self.psr = Signal(16)
-        self.usp = Signal(16)
-        self.ssp = Signal(16)
-        self.next_IR = Signal(16)
+        
 
     def elaborate(self, platform) -> Module:
         m = Module()
