@@ -93,8 +93,18 @@ jalons 4 : avril à mai
     Verifications des drapeaux NZP
     MAJ du PC en fonction des instructions (BR ,JMP ,TRAP)
     Gestion des adresses pour des traps 
-## PréRequis pour utilisation de logiciel 
-    lancer la commande : ./demarrage.sh pour qu'on preparer l'environnement 
-    pour le logiciel
-## Lancement du projet 
-    ./start.sh
+## Pré-requis pour l'utilisation du logiciel
+Avant d'utiliser le logiciel, il est nécessaire de préparer l'environnement. Pour cela, exécutez la commande suivante :
+
+./demarrage.sh
+
+Cette commande prépare l’environnement nécessaire au bon fonctionnement du logiciel.
+
+## Lancement du projet
+
+Une fois l’environnement prêt, lancez le projet avec la commande suivante :
+
+./start.sh
+
+## Video 
+ https://youtu.be/jWT6HLYRfN0
